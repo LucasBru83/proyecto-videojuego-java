@@ -6,6 +6,13 @@ package org.ayed.tda.matriz;
  * @param <T> Tipo de dato a almacenar en la matriz.
  */
 public class Matriz<T> {
+	
+	// Atributos
+	
+	private T[][] matriz;
+	private int dimensionFilas;
+	private int dimensionColumnas;
+	
     /**
      * Constructor para matriz cuadrada inicializada con un valor.
      *
@@ -15,7 +22,20 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int tamanio, T valor) {
-        // TODO: Completar.
+
+    	if (tamanio < 1)
+    		throw new IllegalArgumentException("'tamanio' debe ser mayor o igual que 1.");
+    	else
+    	{
+    		this.dimensionFilas = tamanio;
+    		this.dimensionColumnas = tamanio;
+    		this.matriz = (T[][]) new Object[dimensionFilas][dimensionColumnas];
+    		
+    		for (int i = 0; i < dimensionFilas; i++)
+    			for (int j = 0; j < dimensionColumnas; j++)
+    				matriz[i][j] = valor;
+    	}
+    	
     }
 
     /**
@@ -27,6 +47,16 @@ public class Matriz<T> {
     @SuppressWarnings("unchecked")
     public Matriz(int tamanio) {
         // TODO: Completar.
+    	if (tamanio < 1)
+    		throw new IllegalArgumentException("'tamanio' debe ser mayor o igual que 1.");
+    	
+    	this.dimensionFilas = tamanio;
+    	this.dimensionColumnas = tamanio;
+    	this.matriz = (T[][]) new Object[dimensionFilas][dimensionColumnas];
+    	for (int i = 0; i < dimensionFilas; i++)
+			for (int j = 0; j < dimensionColumnas; j++)
+				matriz[i][j] = null;
+    	
     }
 
     /**
@@ -39,7 +69,18 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int filas, int columnas, T valor) {
-        // TODO: Completar.
+        if (filas < 1)
+        	throw new IllegalArgumentException("la cantidad de filas debe ser mayor o igual a 1.");
+        else if (columnas < 1)
+        	throw new IllegalArgumentException("la cantidad de columnas debe ser mayor o igual a 1.");
+        
+        this.dimensionColumnas = columnas;
+        this.dimensionFilas = filas;
+        this.matriz = (T[][]) new Object[dimensionFilas][dimensionColumnas];
+        
+        for (int i = 0; i < dimensionFilas; i++)
+        	for (int j = 0; j < dimensionColumnas; j++)
+        		matriz[i][j] = valor;
     }
 
     /**
@@ -51,7 +92,19 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int filas, int columnas) {
-        // TODO: Completar.
+        if (filas < 1)
+        	throw new IllegalArgumentException("la cantidad de filas debe ser mayor o igual a 1.");
+        else if (columnas < 1)
+        	throw new IllegalArgumentException("la cantidad de columnas debe ser mayor o igual a 1.");
+        
+        this.dimensionColumnas = columnas;
+        this.dimensionFilas = filas;
+        this.matriz = (T[][]) new Object[dimensionFilas][dimensionColumnas];
+        
+        for (int i = 0; i < dimensionFilas; i++)
+        	for (int j = 0; j < dimensionColumnas; j++)
+        		matriz[i][j] = null;
+
     }
 
     /**
@@ -62,7 +115,19 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(Matriz<T> otra) {
-        // TODO: Completar.
+    	if (otra == null)
+    		throw new IllegalArgumentException("La matriz a copiar es nula.");
+    	
+        this.dimensionColumnas = otra.dimensionColumnas;
+        this.dimensionFilas = otra.dimensionFilas;
+        this.matriz = (T[][]) new Object[dimensionFilas][dimensionColumnas];
+        
+        for (int i = 0; i < dimensionFilas; i++)
+        {
+        	for (int j = 0; j < dimensionColumnas; j++)
+        		this.matriz[i][j] = otra.elemento(i, j);
+        }
+        
     }
 
     /**
@@ -76,8 +141,13 @@ public class Matriz<T> {
      * @throws IndiceNoValidoException Si el índice está fuera de rango.
      */
     public T elemento(int i, int j) {
-        // TODO: Completar.
-        return (T) new Object();
+
+    	if (0 > i || i >= dimensionFilas)
+    		throw new IndiceNoValidoException("El indice 'fila' no es válido");
+    	else if (0 > j || j >= dimensionColumnas)
+    		throw new IndiceNoValidoException("El indice 'columna' no es válido");
+    	
+    	return this.matriz[i][j];
     }
 
     /**
@@ -92,6 +162,13 @@ public class Matriz<T> {
      */
     public void asignar(int i, int j, T valor) {
         // TODO: Completar.
+    	if (0 > i || i >= dimensionFilas)
+    		throw new IndiceNoValidoException("El indice 'fila' no es válido");
+    	else if (0 > j || j >= dimensionColumnas)
+    		throw new IndiceNoValidoException("El indice 'columna' no es válido");
+    	
+    	this.matriz[i][j] = valor;
+    	
     }
 
     /**
@@ -100,8 +177,7 @@ public class Matriz<T> {
      * @return Cantidad de filas.
      */
     public int filas() {
-        // TODO: Completar.
-        return 0;
+        return dimensionFilas;
     }
 
     /**
@@ -110,7 +186,6 @@ public class Matriz<T> {
      * @return Cantidad de columnas.
      */
     public int columnas() {
-        // TODO: Completar.
-        return 0;
+        return dimensionColumnas;
     }
 }
