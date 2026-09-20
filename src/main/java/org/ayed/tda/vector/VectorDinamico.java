@@ -162,7 +162,8 @@ public class VectorDinamico<T> {
      * Reduce la capacidad del vector si es necesario, dependiendo de la estrategia
      * Estrategia para REDIMENSIONAR: 
      * 		Si el vector ocupa con sus elementos menos de 1/3 del total de capacidad ...
-     * 		... se hara una reduccion a la mitad de la misma capacidad.
+     * 		... se hara una reduccion a la mitad de la misma capacidad (dejando una ventana entre
+     * 		... la reduccion y los elementos.
      * </p>
      * @return el dato eliminado (T aux).
      * @throws VectorVacioException si el vector está vacío.
