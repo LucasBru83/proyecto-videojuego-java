@@ -11,6 +11,8 @@ package org.ayed.tda.vector;
  */
 public class VectorEstatico<T> {
     private T[] datos;
+    private int CAPACIDAD_FIJA;
+    
 
     /**
      * Constructor de Vector Estático.
@@ -22,9 +24,13 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(int tamanio) {
-        // TODO: Completar.
+    	if (tamanio < 0)
+    		throw new TamanioInvalidoException("ERROR: tamanio invalido. ");
+    	
+        this.datos = (T[]) new Object[tamanio];
+        this.CAPACIDAD_FIJA = tamanio;
     }
-
+    
     /**
      * Constructor de copia de Vector Estático.
      * <p>
@@ -35,7 +41,14 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(VectorEstatico<T> otro) {
-        // TODO: Completar.
+        if (otro == null)
+        	throw new IllegalArgumentException("ERROR: Vector nulo");
+        
+        this.datos = (T[]) new Object[otro.CAPACIDAD_FIJA];
+        System.arraycopy(otro.datos, 0 , this.datos, 0, otro.CAPACIDAD_FIJA);
+        this.CAPACIDAD_FIJA = otro.CAPACIDAD_FIJA;
+        
+        
     }
 
     /**
@@ -47,8 +60,10 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (0 > indice || this.CAPACIDAD_FIJA <= indice)
+        	throw new IndiceFueraDeRangoException("ERROR: Indice fuera de rango.");
+        
+        return this.datos[indice];
     }
 
     /**
@@ -60,7 +75,10 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void asignar(int indice, T dato) {
-        // TODO: Completar.
+    	if (0 > indice || this.CAPACIDAD_FIJA <= indice)
+        	throw new IndiceFueraDeRangoException("ERROR: Indice fuera de rango.");
+    	
+    	this.datos[indice] = dato;
     }
 
     /**
@@ -73,7 +91,10 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void limpiar(int indice) {
-        // TODO: Completar.
+    	if (0 > indice || this.CAPACIDAD_FIJA <= indice)
+        	throw new IndiceFueraDeRangoException("ERROR: Indice fuera de rango.");
+    	
+    	this.datos[indice] = null;
     }
 
     /**
@@ -82,7 +103,6 @@ public class VectorEstatico<T> {
      * @return La capacidad total del vector.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.CAPACIDAD_FIJA;
     }
 }
