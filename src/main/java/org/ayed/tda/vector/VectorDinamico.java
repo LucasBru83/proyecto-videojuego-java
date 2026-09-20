@@ -15,8 +15,9 @@ package org.ayed.tda.vector;
 public class VectorDinamico<T> {
     // La capacidad inicial NO se puede cambiar.
     private static final int CAPACIDAD_INICIAL = 0;
-    private T[] datos;
-    private int cantidadElementos;
+    private T[] datos; // Vector Dinamico
+    private int cantidadElementos; // Maximo Logico
+    private int capacidad; // Maximo fisico
 
     /**
      * Constructor de Vector.
@@ -24,7 +25,9 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico() {
-        // TODO: Completar.
+    	this.cantidadElementos = CAPACIDAD_INICIAL;
+    	this.capacidad = CAPACIDAD_INICIAL;
+    	this.datos = (T[]) new Object[this.cantidadElementos];
     }
 
     /**
@@ -35,22 +38,94 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico(VectorDinamico<T> otro) {
-        // TODO: Completar.
+    	try
+    	{
+    		this.cantidadElementos = otro.cantidadElementos;
+            this.capacidad = otro.capacidad;
+            this.datos = (T[]) new Object[this.capacidad];
+            System.arraycopy(otro.datos, 0, this.datos, 0, this.cantidadElementos);
+    	} catch (NullPointerException e) {
+    		throw new IllegalArgumentException("ERROR: El vector pasado por parametro es nulo.");
+    	}
+    		
     }
+    /**
+     * modificar la capacidad del vector segun sea necesario.
+     * <p>
+     * Reglas elegidas:.
+     * 		Se disminuye la capacidad si el vector tiene menos del 25% de elementos en su capacidad.
+     * 		Si es necesaria una mayor capacidad, se duplica la misma.
+     * </p> 
+     * 
+     * @params 'nuevaCapacidad' capacidad nueva con la que el vector datos[] sera redimensionado.
+     */
+    @SuppressWarnings("unchecked")
+    private void modificarCapacidad(int nuevaCapacidad)
+    {
+    	T[] nuevoDatos = (T[]) new Object[nuevaCapacidad];
+        System.arraycopy(this.datos, 0, nuevoDatos, 0, this.cantidadElementos);
 
+        this.datos = nuevoDatos;
+        this.capacidad = nuevaCapacidad;
+    }
+    
     /**
      * Agrega un dato al final del vector.
      * <p>
-     * Si el vector está lleno, aumenta su capacidad.
+     * Si el vector está lleno, aumenta su capacidad al doble de la misma.
      *
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+    	if (this.capacidad == 0)
+    		modificarCapacidad(1);
+    	else if (this.cantidadElementos >= this.capacidad)
+    		modificarCapacidad(this.capacidad * 2);
+    	
+    	this.datos[this.cantidadElementos] = dato;
+    	this.cantidadElementos++;
+    	
     }
 
     /**
+     * Mueve todos los elementos 1 posicion a la derecha desde indice hasta cantidadElementos e
+     * inserta el dato T en la posicion indice.
+     * <p>
+     * Ejemplo:
+     * <pre>
+     * {@code
+     * Vector<Integer> v = new Vector<>();
+     * v.insertarDato(dato, 3);  // [dato1, dato2, dato3, dato4, dato5] => [dato1, dato2, dato3, dato, dato4, dato5]
+     * }
+     * </pre>
+     *
+     * @param dato   Dato a agregar.
+     * @param indice Índice en el que se inserta el dato.
+     *               Debe estar entre 0 y el tamaño lógico del vector (inclusive).
+     *				 Ya verificado en agregar();
+     */				
+    
+    private void insertarDato(T dato, int indice)
+    {
+    	
+    	if (indice == this.cantidadElementos) // NO hay que desplazar elementos.
+    		this.datos[indice] = dato;
+    	else
+    	{	
+    		// Mover todos los elementos 1 posicion a la derecha desde indice cantidadElementos hasta el indice 'indice' 
+
+    		for (int i = this.cantidadElementos; i > indice; i--)
+    		{
+    			this.datos[i] = this.datos[i - 1];
+    			
+    		}
+    		this.datos[indice] = dato;
+    	}
+    }
+    
+    /**
      * Agrega un dato al vector en el índice indicado, desplazando los elementos posteriores.
+     * Si quiero agregar el primer elemento de un vector le sumo 1 a capacidad.
      * <p>
      * Ejemplo:
      * <pre>
@@ -67,20 +142,49 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor que el tamaño lógico.
      */
     public void agregar(T dato, int indice) {
-        // TODO: Completar.
+    	if (0 > indice || this.cantidadElementos < indice)
+    		throw new IndiceFueraDeRangoException("ERROR: Indice fuera de rango.");
+    	
+    	if (this.capacidad == 0)
+    		modificarCapacidad(1);
+    	else if (this.cantidadElementos >= this.capacidad)
+    		modificarCapacidad(this.capacidad * 2);
+    	
+    	insertarDato(dato, indice);
+		this.cantidadElementos++;
+    	
     }
-
+    
+    
     /**
      * Elimina el último dato del vector.
      * <p>
-     * Reduce la capacidad del vector si es necesario, dependiendo de la estrategia.
-     *
-     * @return el dato eliminado.
+     * Reduce la capacidad del vector si es necesario, dependiendo de la estrategia
+     * Estrategia para REDIMENSIONAR: 
+     * 		Si el vector ocupa con sus elementos menos de 1/3 del total de capacidad ...
+     * 		... se hara una reduccion a la mitad de la misma capacidad.
+     * </p>
+     * @return el dato eliminado (T aux).
      * @throws VectorVacioException si el vector está vacío.
      */
-    public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+	public T eliminar() {
+    	if (this.cantidadElementos <= 0 || this.capacidad <= 0)
+    		throw new VectorVacioException("ERROR: vector vacio.");
+    	else
+    	{
+    		// El vector tiene elementos
+    		this.cantidadElementos--;
+    		T aux = this.datos[this.cantidadElementos]; // Guardo el ultimo elemento en una variable local
+    		this.datos[this.cantidadElementos] = null; // Elimino el ultimo elemento
+    		
+    		// Reduccion de capacidad si es necesario
+    		
+    		if ((this.capacidad / 3 ) > this.cantidadElementos)
+    			modificarCapacidad(this.capacidad / 2);
+    		
+    		return aux;
+    	}
+    	
     }
 
     /**
@@ -101,8 +205,21 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T eliminar(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+    	if (this.cantidadElementos <= 0)
+    		throw new VectorVacioException("ERROR: vector vacio.");
+    	else if (0 > indice || indice >= this.cantidadElementos)
+    		throw new IndiceFueraDeRangoException("ERROR: Indice fuera de rango"); 
+    	
+    	T aux;
+    	aux = this.datos[indice];
+    	this.cantidadElementos--;
+    	
+    	// Desplazar los datos hasta indice, pisandolo
+    	for (int i = indice; i < this.cantidadElementos; i++)
+    		this.datos[i] = this.datos[i + 1];
+    	this.datos[this.cantidadElementos] = null;
+    	
+        return aux;
     }
 
     /**
@@ -110,12 +227,18 @@ public class VectorDinamico<T> {
      *
      * @param indice Índice del dato a obtener.
      *               Debe estar entre 0 y tamaño lógico - 1.
-     * @return el dato en el índice indicado.
+     * @return el dato en el índice indicado o null si el vector esta vacio aun.
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (0 > indice || this.cantidadElementos <= indice)
+        	throw new IndiceFueraDeRangoException("ERROR: Indice fuera de rango.");
+        T aux = null;
+        
+        if (this.cantidadElementos > 0)
+        	aux = this.datos[indice];
+        
+        return aux;
     }
 
     /**
@@ -127,7 +250,13 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public void cambiar(int indice, T dato) {
-        // TODO: Completar.
+    	if (0 > indice || this.cantidadElementos <= indice)
+        	throw new IndiceFueraDeRangoException("ERROR: Indice fuera de rango.");
+  
+        
+        if (this.cantidadElementos > 0)
+        	this.datos[indice] = dato;
+        
     }
 
     /**
@@ -136,8 +265,8 @@ public class VectorDinamico<T> {
      * @return el tamaño del vector.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+ 
+        return cantidadElementos;
     }
 
     /**
@@ -157,7 +286,10 @@ public class VectorDinamico<T> {
      * @return true si el vector está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return false;
+    	boolean resultado = false;
+        if (capacidad == CAPACIDAD_INICIAL || datos.length == 0)
+        	resultado = true;
+        
+        return resultado;
     }
 }

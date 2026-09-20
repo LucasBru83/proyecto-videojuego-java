@@ -46,7 +46,7 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int tamanio) {
-        // TODO: Completar.
+
     	if (tamanio < 1)
     		throw new IllegalArgumentException("'tamanio' debe ser mayor o igual que 1.");
     	
