@@ -38,15 +38,16 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico(VectorDinamico<T> otro) {
-    	try
-    	{
-    		this.cantidadElementos = otro.cantidadElementos;
-            this.capacidad = otro.capacidad;
-            this.datos = (T[]) new Object[this.capacidad];
-            System.arraycopy(otro.datos, 0, this.datos, 0, this.cantidadElementos);
-    	} catch (NullPointerException e) {
+    	
+    	if (otro == null)
     		throw new IllegalArgumentException("ERROR: El vector pasado por parametro es nulo.");
-    	}
+    
+    	this.cantidadElementos = otro.cantidadElementos;
+        this.capacidad = otro.capacidad;
+        this.datos = (T[]) new Object[this.capacidad];
+        System.arraycopy(otro.datos, 0, this.datos, 0, this.cantidadElementos);
+    	 
+    	
     		
     }
     /**

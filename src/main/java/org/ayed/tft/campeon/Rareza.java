@@ -20,8 +20,21 @@ public enum Rareza {
      * @return el costo en oro.
      */
     public int obtenerCosto() {
-        // TODO: Completar.
-        return 0;
+        switch (this) {
+        	case COMUN:
+        		return 1;
+        	case POCO_COMUN:
+        		return 2;
+        	case RARA:
+        		return 3;
+        	case EPICA:
+        		return 4;
+        	case LEGENDARIA:
+        		return 5;
+        	default:
+        		throw new NullPointerException("ERROR: Campeón sin rareza");
+        }
+        
     }
 
     /**
@@ -31,7 +44,19 @@ public enum Rareza {
      * @return la cantidad de copias iniciales.
      */
     public int obtenerCopiasIniciales() {
-        // TODO: Completar.
-        return 0;
+    	switch (this) {
+    	case COMUN:
+    		return 45;
+    	case POCO_COMUN:
+    		return 35;
+    	case RARA:
+    		return 20;
+    	case EPICA:
+    		return 10;
+    	case LEGENDARIA:
+    		return 5;
+    	default:
+    		throw new NullPointerException("ERROR: Campeón sin rareza");
+    }
     }
 }

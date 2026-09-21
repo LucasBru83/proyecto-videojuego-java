@@ -9,6 +9,7 @@ import org.ayed.tft.Estadistica;
  * estrellas.
  */
 public class Estadisticas {
+	int vida, danio, rango, cadencia, manaMaximo, manaPorAtaque;
     /**
      * Constructor de Estadisticas.
      *
@@ -22,7 +23,21 @@ public class Estadisticas {
      */
     public Estadisticas(int vida, int danio, int rango, int cadencia,
                         int manaMaximo, int manaPorAtaque) {
-        // TODO: Completar.
+    	if (vida <= 0 ||
+    		danio <= 0 ||
+    		rango <= 0 ||
+    		cadencia <= 0 ||
+    		manaMaximo < 0 ||
+    		manaPorAtaque < 0) {
+    		throw new IllegalArgumentException("ERROR: Estadistica invalida");
+    	}
+    		
+        this.vida = vida;
+        this.danio = danio;
+        this.rango = rango;
+        this.cadencia = cadencia;
+        this.manaMaximo = manaMaximo;
+        this.manaPorAtaque = manaPorAtaque;
     }
 
     /**
@@ -34,7 +49,25 @@ public class Estadisticas {
      * @throws IllegalArgumentException si la estadística es nula.
      */
     public int obtenerValor(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+        if (estadistica == null)
+        	throw new IllegalArgumentException("ERROR: Estadistica nula");
+
+        switch (estadistica)
+        {
+        	case VIDA:
+        		return this.vida;
+        	case DANIO:
+        		return this.danio;
+        	case RANGO:
+        		return this.rango;
+        	case CADENCIA:
+        		return this.cadencia;
+        	case MANA_MAXIMO:
+        		return this.manaMaximo;
+        	case MANA_POR_ATAQUE:
+        		return this.manaPorAtaque;
+        	default:
+        		throw new IllegalArgumentException("ERROR: Estadistica incorrecta");
+        }
     }
 }
