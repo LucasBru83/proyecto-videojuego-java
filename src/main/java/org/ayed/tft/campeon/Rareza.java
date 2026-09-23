@@ -46,15 +46,15 @@ public enum Rareza {
     public int obtenerCopiasIniciales() {
     	switch (this) {
     	case COMUN:
-    		return 45;
+    		return 81; 
     	case POCO_COMUN:
-    		return 35;
+    		return 63;
     	case RARA:
-    		return 20;
+    		return 36;
     	case EPICA:
-    		return 10;
+    		return 18;
     	case LEGENDARIA:
-    		return 5;
+    		return 9; 
     	default:
     		throw new NullPointerException("ERROR: Campeón sin rareza");
     }

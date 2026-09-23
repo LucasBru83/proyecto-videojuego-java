@@ -9,7 +9,7 @@ import org.ayed.tft.Estadistica;
  * estrellas.
  */
 public class Estadisticas {
-	int vida, danio, rango, cadencia, manaMaximo, manaPorAtaque;
+	private int vida, danio, rango, cadencia, manaMaximo, manaPorAtaque;
     /**
      * Constructor de Estadisticas.
      *
@@ -49,8 +49,8 @@ public class Estadisticas {
      * @throws IllegalArgumentException si la estadística es nula.
      */
     public int obtenerValor(Estadistica estadistica) {
-        if (estadistica == null)
-        	throw new IllegalArgumentException("ERROR: Estadistica nula");
+    	if (estadistica == null)
+    		throw new IllegalArgumentException("ERROR: Estadistica no puede ser nula");
 
         switch (estadistica)
         {
@@ -70,4 +70,81 @@ public class Estadisticas {
         		throw new IllegalArgumentException("ERROR: Estadistica incorrecta");
         }
     }
+    
+    /**
+     * Aumenta el valor de una estadísticaActual.
+     *
+     * @param estadistica Estadística a modificar, cantidad cantidad a modificar.
+     *                    No puede ser nula.
+     * @throws IllegalArgumentException si la estadística es nula.
+     */
+    public void modificarValor(Estadistica estadistica, int cantidad) {
+    	if (estadistica == null)
+    		throw new IllegalArgumentException("ERROR: Estadistica no puede ser nula");
+    	
+    	switch (estadistica)
+        {
+        	case VIDA:
+        		this.vida = Math.max(1, this.vida + cantidad);
+        		break;
+        	case DANIO:
+        		this.danio = Math.max(1,this.danio + cantidad);
+        		break;
+        	case RANGO:
+        		this.rango = Math.max(1, this.rango + cantidad);
+        		break;
+        	case CADENCIA:
+        		this.cadencia = Math.max(1, this.cadencia + cantidad);
+        		break;
+        	case MANA_MAXIMO:
+        		this.manaMaximo = Math.max(0, this.manaMaximo + cantidad);
+        		break;
+        	case MANA_POR_ATAQUE:
+        		this.manaPorAtaque = Math.max(0, this.manaPorAtaque + cantidad);
+        		break;
+        	default:
+        		throw new IllegalArgumentException("ERROR: Estadistica incorrecta");
+        }
+        
+    }
+    
+    /*
+     *
+     * Disminuye el valor de una estadísticaActual.
+     *
+     * @param estadistica Estadística a modificar, cantidad cantidad a modificar.
+     *                    No puede ser nula.
+     * @throws IllegalArgumentException si la estadística es nula.
+     
+    public void disminuirValor(Estadistica estadistica, int cantidad) {
+    	if (estadistica == null)
+    		throw new IllegalArgumentException("ERROR: Estadistica no puede ser nula");
+    	
+    	switch (estadistica)
+        {
+        	case VIDA:
+        		this.vida = Math.max(0, this.vida - cantidad);
+        		break;
+        	case DANIO:
+        		this.danio = Math.max(0, this.danio - cantidad);
+        		break;
+        	case RANGO:
+        		this.rango = Math.max(0, this.rango - cantidad);
+        		break;
+        	case CADENCIA:
+        		this.cadencia = Math.max(0, this.cadencia - cantidad);
+        		break;
+        	case MANA_MAXIMO:
+        		this.manaMaximo = Math.max(0, this.manaMaximo - cantidad);
+        		break;
+        	case MANA_POR_ATAQUE:
+        		this.manaPorAtaque = Math.max(0, this.manaPorAtaque - cantidad);
+        		break;
+        	default:
+        		throw new IllegalArgumentException("ERROR: Estadistica incorrecta");
+        }
+        
+    	
+    }
+    */
 }

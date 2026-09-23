@@ -1,8 +1,10 @@
 package org.ayed.tft.campeon;
 
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
+
 import org.ayed.tft.objeto.Objeto;
 
 /**
@@ -13,6 +15,13 @@ import org.ayed.tft.objeto.Objeto;
  * vida actual y maná acumulado, entre otros.
  */
 public class Campeon {
+	private String nombre;
+	private Rareza rareza;
+	private Estadisticas estadisticasBase;
+	private Estadisticas estadisticasActuales;
+	private byte estrellas;
+	VectorDinamico<Objeto> objetos;
+	
     /**
      * Constructor de Campeon.
      * <p>
@@ -29,7 +38,23 @@ public class Campeon {
      *                                  estadísticas son nulas.
      */
     public Campeon(String nombre, Rareza rareza, Estadisticas base) {
-        // TODO: Completar.
+    	if (nombre == null ||
+    		nombre.isBlank()||
+    		rareza == null ||
+    		base == null)
+    		throw new IllegalArgumentException("ERROR: Constructor de campeon con parametros invalidos.");
+        this.nombre = nombre;
+        this.rareza = rareza;
+        this.estadisticasBase = base;
+        this.estadisticasActuales = new Estadisticas(
+        		base.obtenerValor(Estadistica.VIDA),
+        		base.obtenerValor(Estadistica.DANIO),
+        		base.obtenerValor(Estadistica.RANGO),
+        		base.obtenerValor(Estadistica.CADENCIA),
+        		base.obtenerValor(Estadistica.MANA_MAXIMO),
+        		base.obtenerValor(Estadistica.MANA_POR_ATAQUE));
+        this.estrellas = 1;
+        this.objetos = new VectorDinamico<>();
     }
 
     /**
@@ -43,7 +68,14 @@ public class Campeon {
      * @throws IllegalArgumentException si el campeón es nulo.
      */
     public Campeon(Campeon campeon) {
-        // TODO: Completar.
+    	if (campeon == null)
+    		throw new IllegalArgumentException("ERROR: El campeon a copiar es nulo.");
+    	this.nombre = campeon.nombre;
+    	this.rareza = campeon.rareza;
+        this.estadisticasBase = campeon.estadisticasBase;
+        this.estadisticasActuales = campeon.estadisticasActuales;
+        this.estrellas = campeon.estrellas;
+        
     }
 
     /**
@@ -52,8 +84,7 @@ public class Campeon {
      * @return el nombre del campeón.
      */
     public String obtenerNombre() {
-        // TODO: Completar.
-        return "";
+        return this.nombre;
     }
 
     /**
@@ -62,8 +93,7 @@ public class Campeon {
      * @return la rareza del campeón.
      */
     public Rareza obtenerRareza() {
-        // TODO: Completar.
-        return null;
+        return this.rareza;
     }
 
     /**
@@ -73,8 +103,8 @@ public class Campeon {
      *         puede alcanzar.
      */
     public int obtenerEstrellas() {
-        // TODO: Completar.
-        return 0;
+
+        return this.estrellas;
     }
 
     /**
@@ -85,7 +115,27 @@ public class Campeon {
      * @throws IllegalStateException si el campeón ya alcanzó el máximo de estrellas.
      */
     public void subirEstrella() {
-        // TODO: Completar.
+        if (this.estrellas >= 3 || this.estrellas < 1)
+        	throw new IllegalStateException("ERROR: Cantidad maxima de estrellas alcanzada");
+        
+        this.estrellas++;
+        if (this.estrellas == 2)
+        {
+        	this.estadisticasActuales.modificarValor(Estadistica.VIDA, 50);
+        	this.estadisticasActuales.modificarValor(Estadistica.DANIO, 5);
+        	this.estadisticasActuales.modificarValor(Estadistica.RANGO, 1);
+        	this.estadisticasActuales.modificarValor(Estadistica.CADENCIA, -2);
+        	this.estadisticasActuales.modificarValor(Estadistica.MANA_MAXIMO, 75);
+        	this.estadisticasActuales.modificarValor(Estadistica.MANA_POR_ATAQUE, 5);
+        } else
+        {
+        	this.estadisticasActuales.modificarValor(Estadistica.VIDA, 75); // Total de +125
+        	this.estadisticasActuales.modificarValor(Estadistica.DANIO, 10); // Total de +15
+        	this.estadisticasActuales.modificarValor(Estadistica.RANGO, 1); // Total de +2
+        	this.estadisticasActuales.modificarValor(Estadistica.CADENCIA, -2); // Total de -4
+        	this.estadisticasActuales.modificarValor(Estadistica.MANA_MAXIMO, 100); // Total de +150
+        	this.estadisticasActuales.modificarValor(Estadistica.MANA_POR_ATAQUE, 5); // Total de +10
+        }
     }
 
     /**
@@ -101,7 +151,27 @@ public class Campeon {
      */
     public int obtenerEstadistica(Estadistica estadistica) {
         // TODO: Completar.
-        return 0;
+    	if (estadistica == null)
+    		throw new IllegalArgumentException("ERROR: Estadistica nula");
+    	
+    	switch (estadistica)
+    	{
+    		case VIDA:
+    			return this.estadisticasActuales.obtenerValor(Estadistica.VIDA);
+    		case DANIO: 
+    			return this.estadisticasActuales.obtenerValor(Estadistica.DANIO);
+    		case RANGO:
+    			return this.estadisticasActuales.obtenerValor(Estadistica.RANGO);
+    		case CADENCIA:
+    			return this.estadisticasActuales.obtenerValor(Estadistica.CADENCIA);
+    		case MANA_MAXIMO:
+    			return this.estadisticasActuales.obtenerValor(Estadistica.MANA_MAXIMO);
+    		case MANA_POR_ATAQUE:
+    			return this.estadisticasActuales.obtenerValor(Estadistica.MANA_POR_ATAQUE);
+    		default:
+    			throw new IllegalArgumentException("ERROR: Estadistica invalida");
+    	}
+        
     }
 
     /**
@@ -111,9 +181,27 @@ public class Campeon {
      *               No puede ser nulo.
      * @throws IllegalArgumentException si el objeto es nulo.
      * @throws ObjetosLlenosException   si el campeón ya lleva la cantidad máxima de objetos.
+     *         (Un campeón puede llevar hasta 3 objetos).
      */
     public void equipar(Objeto objeto) {
         // TODO: Completar.
+    	if (objeto == null)
+    		throw new IllegalArgumentException("ERROR: El objeto es nulo");
+    	
+    	if (this.obtenerCantidadObjetos() >= 3)
+    		throw new ObjetosLlenosException("ERROR: El campeon lleva el maximo de objetos permitidos");
+    	
+    	// Agregar al Atributo vectorDinamico de objetos (maximo 3 objetos) un objeto 
+    	objetos.agregar(objeto);
+    	
+    	// Influir en las estadisticas el objeto (Si no modifica, devuelve 0)
+    	this.estadisticasActuales.modificarValor(Estadistica.VIDA, objeto.obtenerBonificacion(Estadistica.VIDA));
+    	this.estadisticasActuales.modificarValor(Estadistica.DANIO, objeto.obtenerBonificacion(Estadistica.DANIO));
+    	this.estadisticasActuales.modificarValor(Estadistica.RANGO, objeto.obtenerBonificacion(Estadistica.RANGO));
+    	this.estadisticasActuales.modificarValor(Estadistica.CADENCIA, objeto.obtenerBonificacion(Estadistica.CADENCIA));
+    	this.estadisticasActuales.modificarValor(Estadistica.MANA_MAXIMO, objeto.obtenerBonificacion(Estadistica.MANA_MAXIMO));
+    	this.estadisticasActuales.modificarValor(Estadistica.MANA_POR_ATAQUE, objeto.obtenerBonificacion(Estadistica.MANA_POR_ATAQUE));
+
     }
 
     /**

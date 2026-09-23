@@ -48,6 +48,9 @@ public class Combinador {
      */
     public Objeto combinar(Componente primero, Componente segundo) {
         // TODO: Completar.
+    	if (primero == null || segundo == null)
+    		throw new IllegalArgumentException("ERROR: Alguno de los componentes es nulo");
+    	
         return null;
     }
 }
