@@ -76,11 +76,13 @@ public class Estadisticas {
      *
      * @param estadistica Estadística a modificar, cantidad cantidad a modificar.
      *                    No puede ser nula.
-     * @throws IllegalArgumentException si la estadística es nula.
+     * @throws IllegalArgumentException si la estadística es nula o si cantidad es negativa.
      */
-    public void modificarValor(Estadistica estadistica, int cantidad) {
+    public void aumentarValor(Estadistica estadistica, int cantidad) {
     	if (estadistica == null)
     		throw new IllegalArgumentException("ERROR: Estadistica no puede ser nula");
+    	if (cantidad < 0)
+    		throw new IllegalArgumentException("ERROR: La cantidad no puede ser negativa");
     	
     	switch (estadistica)
         {
@@ -107,32 +109,32 @@ public class Estadisticas {
         }
         
     }
-    
-    /*
-     *
-     * Disminuye el valor de una estadísticaActual.
+    /**
+     * Disminuir el valor de una estadísticaActual.
      *
      * @param estadistica Estadística a modificar, cantidad cantidad a modificar.
      *                    No puede ser nula.
-     * @throws IllegalArgumentException si la estadística es nula.
-     
+     * @throws IllegalArgumentException si la estadística es nula o si cantidad es negativa.
+     */
     public void disminuirValor(Estadistica estadistica, int cantidad) {
     	if (estadistica == null)
     		throw new IllegalArgumentException("ERROR: Estadistica no puede ser nula");
+    	if (cantidad < 0)
+    		throw new IllegalArgumentException("ERROR: La cantidad no puede ser negativa");
     	
     	switch (estadistica)
         {
         	case VIDA:
-        		this.vida = Math.max(0, this.vida - cantidad);
+        		this.vida = Math.max(1, this.vida - cantidad);
         		break;
         	case DANIO:
-        		this.danio = Math.max(0, this.danio - cantidad);
+        		this.danio = Math.max(1,this.danio - cantidad);
         		break;
         	case RANGO:
-        		this.rango = Math.max(0, this.rango - cantidad);
+        		this.rango = Math.max(1, this.rango - cantidad);
         		break;
         	case CADENCIA:
-        		this.cadencia = Math.max(0, this.cadencia - cantidad);
+        		this.cadencia = Math.max(1, this.cadencia - cantidad);
         		break;
         	case MANA_MAXIMO:
         		this.manaMaximo = Math.max(0, this.manaMaximo - cantidad);
@@ -144,7 +146,48 @@ public class Estadisticas {
         		throw new IllegalArgumentException("ERROR: Estadistica incorrecta");
         }
         
+    }
+    
+    /*
+     * Insertar el valor de una estadística.
+     * <p>
+     * Por ejemplo, para reiniciar un valor a su valor base.
+     *
+     * @param estadistica Estadística a modificar, cantidad cantidad a modificar, debe cumplir con las restricciones.
+     *                    No puede ser nula.
+     * @throws IllegalArgumentException si la estadística es nula y si la cantidad a insertar es incorrecta.
+     */
+    public void insertarValor(Estadistica estadistica, int cantidad) {
+    	if (estadistica == null)
+    		throw new IllegalArgumentException("ERROR: Estadistica no puede ser nula");
+    	if (cantidad < 0)
+    		throw new IllegalArgumentException("ERROR: La cantidad no puede ser negativa");
+    	
+    	switch (estadistica)
+        {
+        	case VIDA:
+        		this.vida = Math.max(1, cantidad);
+        		break;
+        	case DANIO:
+        		this.danio = Math.max(1, cantidad);
+        		break;
+        	case RANGO:
+        		this.rango = Math.max(1, cantidad);
+        		break;
+        	case CADENCIA:
+        		this.cadencia = Math.max(1, cantidad);
+        		break;
+        	case MANA_MAXIMO:
+        		this.manaMaximo = Math.max(0, cantidad);
+        		break;
+        	case MANA_POR_ATAQUE:
+        		this.manaPorAtaque = Math.max(0, cantidad);
+        		break;
+        	default:
+        		throw new IllegalArgumentException("ERROR: Estadistica incorrecta");
+        }
+        
     	
     }
-    */
+    
 }

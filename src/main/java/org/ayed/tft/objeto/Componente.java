@@ -32,7 +32,7 @@ public class Componente implements Objeto {
 	    	
 	    this.nombre = nombre;
 	    this.estadistica = estadistica;
-	    this.bonificacion = bonificacion;
+	    this.bonificacion = bonificacion; // Puede ser negativa
   
     }
 

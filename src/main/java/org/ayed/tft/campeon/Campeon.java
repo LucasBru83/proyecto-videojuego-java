@@ -19,6 +19,8 @@ public class Campeon {
 	private Rareza rareza;
 	private Estadisticas estadisticasBase;
 	private Estadisticas estadisticasActuales;
+	private int vidaEnCombate;
+	private int manaEnCombate;
 	private byte estrellas;
 	VectorDinamico<Objeto> objetos;
 	
@@ -43,9 +45,15 @@ public class Campeon {
     		rareza == null ||
     		base == null)
     		throw new IllegalArgumentException("ERROR: Constructor de campeon con parametros invalidos.");
+    	
+    	// Identificador propio del campeon particular.
         this.nombre = nombre;
         this.rareza = rareza;
+        
+        // La base de estadisticas para un campeon particular.
         this.estadisticasBase = base;
+        
+        // Los Maximos de las estadisticas que iran mutando a medida que el campeon sume estrellas.
         this.estadisticasActuales = new Estadisticas(
         		base.obtenerValor(Estadistica.VIDA),
         		base.obtenerValor(Estadistica.DANIO),
@@ -53,6 +61,10 @@ public class Campeon {
         		base.obtenerValor(Estadistica.CADENCIA),
         		base.obtenerValor(Estadistica.MANA_MAXIMO),
         		base.obtenerValor(Estadistica.MANA_POR_ATAQUE));
+        
+        // Los Metodos dinamicos que variaran en el transcurso de una partida.
+        this.vidaEnCombate = base.obtenerValor(Estadistica.VIDA);
+        this.manaEnCombate = 0;       
         this.estrellas = 1;
         this.objetos = new VectorDinamico<>();
     }
@@ -70,11 +82,15 @@ public class Campeon {
     public Campeon(Campeon campeon) {
     	if (campeon == null)
     		throw new IllegalArgumentException("ERROR: El campeon a copiar es nulo.");
+    	
     	this.nombre = campeon.nombre;
     	this.rareza = campeon.rareza;
         this.estadisticasBase = campeon.estadisticasBase;
         this.estadisticasActuales = campeon.estadisticasActuales;
+        this.vidaEnCombate = campeon.estadisticasActuales.obtenerValor(Estadistica.VIDA);
+        this.manaEnCombate = 0;
         this.estrellas = campeon.estrellas;
+        this.objetos = new VectorDinamico<>();
         
     }
 
@@ -103,7 +119,7 @@ public class Campeon {
      *         puede alcanzar.
      */
     public int obtenerEstrellas() {
-
+    	
         return this.estrellas;
     }
 
@@ -121,20 +137,16 @@ public class Campeon {
         this.estrellas++;
         if (this.estrellas == 2)
         {
-        	this.estadisticasActuales.modificarValor(Estadistica.VIDA, 50);
-        	this.estadisticasActuales.modificarValor(Estadistica.DANIO, 5);
-        	this.estadisticasActuales.modificarValor(Estadistica.RANGO, 1);
-        	this.estadisticasActuales.modificarValor(Estadistica.CADENCIA, -2);
-        	this.estadisticasActuales.modificarValor(Estadistica.MANA_MAXIMO, 75);
-        	this.estadisticasActuales.modificarValor(Estadistica.MANA_POR_ATAQUE, 5);
+        	this.estadisticasActuales.aumentarValor(Estadistica.VIDA, estadisticasBase.obtenerValor(Estadistica.VIDA));
+        	this.estadisticasActuales.aumentarValor(Estadistica.DANIO, estadisticasBase.obtenerValor(Estadistica.DANIO));
+        	this.vidaEnCombate = estadisticasActuales.obtenerValor(Estadistica.VIDA); 
+        	this.manaEnCombate = 0;
         } else
         {
-        	this.estadisticasActuales.modificarValor(Estadistica.VIDA, 75); // Total de +125
-        	this.estadisticasActuales.modificarValor(Estadistica.DANIO, 10); // Total de +15
-        	this.estadisticasActuales.modificarValor(Estadistica.RANGO, 1); // Total de +2
-        	this.estadisticasActuales.modificarValor(Estadistica.CADENCIA, -2); // Total de -4
-        	this.estadisticasActuales.modificarValor(Estadistica.MANA_MAXIMO, 100); // Total de +150
-        	this.estadisticasActuales.modificarValor(Estadistica.MANA_POR_ATAQUE, 5); // Total de +10
+        	this.estadisticasActuales.aumentarValor(Estadistica.VIDA, estadisticasActuales.obtenerValor(Estadistica.VIDA));
+        	this.estadisticasActuales.aumentarValor(Estadistica.DANIO, estadisticasActuales.obtenerValor(Estadistica.DANIO));
+        	this.vidaEnCombate = estadisticasActuales.obtenerValor(Estadistica.VIDA); // vida_total: 225 (si la vidaBase es 100)
+        	this.manaEnCombate = 0;
         }
     }
 
@@ -150,28 +162,24 @@ public class Campeon {
      * @throws IllegalArgumentException si la estadística es nula.
      */
     public int obtenerEstadistica(Estadistica estadistica) {
-        // TODO: Completar.
     	if (estadistica == null)
     		throw new IllegalArgumentException("ERROR: Estadistica nula");
     	
-    	switch (estadistica)
-    	{
-    		case VIDA:
-    			return this.estadisticasActuales.obtenerValor(Estadistica.VIDA);
-    		case DANIO: 
-    			return this.estadisticasActuales.obtenerValor(Estadistica.DANIO);
-    		case RANGO:
-    			return this.estadisticasActuales.obtenerValor(Estadistica.RANGO);
-    		case CADENCIA:
-    			return this.estadisticasActuales.obtenerValor(Estadistica.CADENCIA);
-    		case MANA_MAXIMO:
-    			return this.estadisticasActuales.obtenerValor(Estadistica.MANA_MAXIMO);
-    		case MANA_POR_ATAQUE:
-    			return this.estadisticasActuales.obtenerValor(Estadistica.MANA_POR_ATAQUE);
-    		default:
-    			throw new IllegalArgumentException("ERROR: Estadistica invalida");
-    	}
-        
+    	// Valor sin influencia de los objetos.
+    	int valorTotal = this.estadisticasActuales.obtenerValor(estadistica); 
+    	
+    	// Por cada objeto que haya, sumar quienes modifiquen la estadistica pedida.
+    	for (byte i = 0; i < obtenerCantidadObjetos(); i++)
+    		valorTotal += this.objetos.obtener(i).obtenerBonificacion(estadistica); 
+    	
+    	// Si de casualidad un valor es negativo (o 0 en los casos else) se devuelve el mínimo que puede adquirir.
+    	if (estadistica == Estadistica.MANA_MAXIMO || estadistica == Estadistica.MANA_POR_ATAQUE)
+    		valorTotal = Math.max(0, valorTotal);
+    	else
+    		valorTotal = Math.max(1, valorTotal);
+    	
+    	return valorTotal;
+    	
     }
 
     /**
@@ -188,19 +196,14 @@ public class Campeon {
     	if (objeto == null)
     		throw new IllegalArgumentException("ERROR: El objeto es nulo");
     	
-    	if (this.obtenerCantidadObjetos() >= 3)
+    	if (obtenerCantidadObjetos() >= 3)
     		throw new ObjetosLlenosException("ERROR: El campeon lleva el maximo de objetos permitidos");
     	
     	// Agregar al Atributo vectorDinamico de objetos (maximo 3 objetos) un objeto 
     	objetos.agregar(objeto);
     	
-    	// Influir en las estadisticas el objeto (Si no modifica, devuelve 0)
-    	this.estadisticasActuales.modificarValor(Estadistica.VIDA, objeto.obtenerBonificacion(Estadistica.VIDA));
-    	this.estadisticasActuales.modificarValor(Estadistica.DANIO, objeto.obtenerBonificacion(Estadistica.DANIO));
-    	this.estadisticasActuales.modificarValor(Estadistica.RANGO, objeto.obtenerBonificacion(Estadistica.RANGO));
-    	this.estadisticasActuales.modificarValor(Estadistica.CADENCIA, objeto.obtenerBonificacion(Estadistica.CADENCIA));
-    	this.estadisticasActuales.modificarValor(Estadistica.MANA_MAXIMO, objeto.obtenerBonificacion(Estadistica.MANA_MAXIMO));
-    	this.estadisticasActuales.modificarValor(Estadistica.MANA_POR_ATAQUE, objeto.obtenerBonificacion(Estadistica.MANA_POR_ATAQUE));
+    	// Para saber como afecta finalmente en las estadisticas cada objeto se hace una consulta dinamica desde el juego
+    	// y se calcula cuando se consulta.
 
     }
 
@@ -213,8 +216,13 @@ public class Campeon {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Objeto desequipar(int indice) {
-        // TODO: Completar.
-        return null;
+        if (0 > indice || obtenerCantidadObjetos() <= indice)
+        	throw new PosicionInvalidaException("");
+    	
+    	Objeto aux;
+    	aux = objetos.obtener(indice);
+    	objetos.eliminar(indice);
+        return aux;
     }
 
     /**
@@ -223,8 +231,8 @@ public class Campeon {
      * @return la cantidad de objetos equipados.
      */
     public int obtenerCantidadObjetos() {
-        // TODO: Completar.
-        return 0;
+        
+        return objetos.tamanio();
     }
 
     /**
@@ -236,8 +244,10 @@ public class Campeon {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Objeto obtenerObjeto(int indice) {
-        // TODO: Completar.
-        return null;
+    	if (0 > indice || obtenerCantidadObjetos() <= indice)
+        	throw new PosicionInvalidaException("");
+    	
+        return objetos.obtener(indice);
     }
 
     /**
@@ -247,17 +257,17 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-        // TODO: Completar.
+    	this.estadisticasActuales.insertarValor(Estadistica.VIDA, this.estadisticasActuales.obtenerValor(Estadistica.VIDA));
+    	this.manaEnCombate = 0;
     }
 
     /**
      * Obtiene la vida que le queda al campeón.
      *
-     * @return la vida actual, nunca menor a cero.
+     * @return la vida actual, nunca menor o igual a cero.
      */
     public int obtenerVidaActual() {
-        // TODO: Completar.
-        return 0;
+        return this.vidaEnCombate;
     }
 
     /**
@@ -270,7 +280,12 @@ public class Campeon {
      * @throws IllegalArgumentException si el daño es negativo.
      */
     public void recibirDanio(int danio) {
-        // TODO: Completar.
+    	if (danio < 0)
+    		throw new IllegalArgumentException("ERROR: Daño negativo");
+    	
+    	if (this.vidaEnCombate > 0)
+    		this.vidaEnCombate = Math.max(0, this.vidaEnCombate - danio);
+    	
     }
 
     /**
@@ -279,8 +294,7 @@ public class Campeon {
      * @return true si le queda vida, false si fue derrotado.
      */
     public boolean estaVivo() {
-        // TODO: Completar.
-        return false;
+        return (this.vidaEnCombate > 0);
     }
 
     /**
@@ -289,8 +303,7 @@ public class Campeon {
      * @return el maná actual.
      */
     public int obtenerMana() {
-        // TODO: Completar.
-        return 0;
+        return this.manaEnCombate;
     }
 
     /**
@@ -321,8 +334,14 @@ public class Campeon {
      */
     @Override
     public boolean equals(Object otro) {
-        // TODO: Completar.
-        return false;
+    	boolean rta = false;
+        if (otro.getClass() == this.getClass())
+        {
+        	Campeon otroAuxiliar = (Campeon) otro;
+        	if (this.nombre.equals(otroAuxiliar.nombre) && this.estrellas == otroAuxiliar.obtenerEstrellas())
+        		rta = true;
+        }
+        return rta;
     }
 
     /**
