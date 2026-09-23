@@ -9,6 +9,9 @@ import org.ayed.tft.Estadistica;
  * ocupa un único espacio en el campeón que lo lleva.
  */
 public class Componente implements Objeto {
+	private final String nombre;
+	private final Estadistica estadistica; // estadistica a bonificar
+	private final int bonificacion;
     /**
      * Constructor de Componente.
      *
@@ -20,19 +23,30 @@ public class Componente implements Objeto {
      * @throws IllegalArgumentException si el nombre es nulo o vacío, o la estadística es nula.
      */
     public Componente(String nombre, Estadistica estadistica, int bonificacion) {
-        // TODO: Completar.
+ 
+    
+	    if (nombre == null || nombre.isBlank())
+	    	throw new IllegalArgumentException("ERROR: El nombre esta vacio o es nulo");
+	    if (estadistica == null)
+	    	throw new IllegalArgumentException("ERROR: La estadistica es nula");
+	    	
+	    this.nombre = nombre;
+	    this.estadistica = estadistica;
+	    this.bonificacion = bonificacion;
+  
     }
 
     @Override
     public String obtenerNombre() {
-        // TODO: Completar.
-        return "";
+        return this.nombre;
     }
 
     @Override
     public int obtenerBonificacion(Estadistica estadistica) {
-        // TODO: Completar.
-        return 0;
+    	int rta = 0;
+    	if (estadistica.equals(this.estadistica))
+    		rta = this.bonificacion;
+        return rta;
     }
 
     /**
@@ -46,8 +60,19 @@ public class Componente implements Objeto {
      */
     @Override
     public boolean equals(Object otro) {
-        // TODO: Completar.
-        return false;
+    	boolean rta = false;
+        if (otro != null && (otro.getClass() == this.getClass()) &&
+        	this.nombre != null)
+        {
+        	// Casteo auxiliar
+        	Componente otroAuxiliar = (Componente) otro;
+        	if (this.nombre.equals(otroAuxiliar.nombre) &&
+        		this.estadistica == otroAuxiliar.estadistica &&
+        		this.bonificacion == otroAuxiliar.bonificacion)
+        		rta = true;
+        	
+        }
+        return rta;
     }
 
     /**

@@ -8,6 +8,9 @@ package org.ayed.tft.objeto;
  * resultado.
  */
 public class Combinador {
+	private Componente componenteA;
+	private Componente componenteB;
+	private Objeto objetoResultante;
     /**
      * Constructor de Combinador.
      * <p>
