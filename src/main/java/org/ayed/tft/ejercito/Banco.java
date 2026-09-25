@@ -1,5 +1,6 @@
 package org.ayed.tft.ejercito;
 
+import org.ayed.tda.vector.VectorEstatico;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
 
@@ -11,6 +12,12 @@ import org.ayed.tft.campeon.Campeon;
  * entre posiciones ocupadas.
  */
 public class Banco {
+	private final int CAPACIDAD;
+	private final int CANTIDAD_INICIAL = 0; // Todo banco inicia con 0 campeones
+	private int cantidadCampeones;
+	private VectorEstatico<Campeon> banco;
+	
+	
     /**
      * Constructor de Banco.
      *
@@ -19,7 +26,11 @@ public class Banco {
      * @throws IllegalArgumentException si la capacidad no es mayor a cero.
      */
     public Banco(int capacidad) {
-        // TODO: Completar.
+    	if (capacidad <= 0)
+    		throw new IllegalArgumentException("ERROR: la capacidad debe ser mayor a cero.");
+    	this.CAPACIDAD = capacidad;
+    	this.cantidadCampeones = CANTIDAD_INICIAL;
+    	this.banco = new VectorEstatico<>(capacidad);
     }
 
     /**
@@ -27,13 +38,33 @@ public class Banco {
      *
      * @param campeon Campeón a colocar.
      *                No puede ser nulo.
-     * @return la posición en la que quedó colocado.
+     * @return la posición en la que quedó colocado, -1 si no pudo colocarlo.
      * @throws IllegalArgumentException si el campeón es nulo.
      * @throws BancoLlenoException      si no hay ninguna posición libre.
      */
     public int colocar(Campeon campeon) {
-        // TODO: Completar.
-        return 0;
+    	if (campeon == null)
+    		throw new IllegalArgumentException("ERROR: El campeon es nulo");
+    	if (this.cantidadCampeones == this.CAPACIDAD)
+    		throw new BancoLlenoException("ERROR: el banco tiene la maxima cantidad de campeones posible");
+    	
+    	int posicion = -1;
+    	int i = 0;
+    	
+    	// Aumentar la pos hasta que encuentre lugar
+    	while (this.banco.obtener(i) != null && i < this.CAPACIDAD)
+    		i++;
+    	
+    	try {
+    		this.banco.asignar(i, campeon);
+    		posicion = i;
+    		cantidadCampeones++;
+    	} catch (Exception e)
+    	{
+    		System.out.println("El campeon no pudo ser colocado en el banco: Error: " + e);
+    		
+    	}
+    	return posicion;
     }
 
     /**
@@ -45,8 +76,12 @@ public class Banco {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Campeon obtener(int indice) {
-        // TODO: Completar.
-        return null;
+    	
+    	if (0 > indice || this.CAPACIDAD <= indice )
+    		throw new PosicionInvalidaException("ERROR: Posicion invalida");
+    	
+    	// java inicializa en un vectorEstatico null en todas las posiciones sin asignar.
+        return this.banco.obtener(indice);
     }
 
     /**
@@ -58,8 +93,21 @@ public class Banco {
      * @throws PosicionInvalidaException si el índice está fuera de rango o la posición está libre.
      */
     public Campeon quitar(int indice) {
-        // TODO: Completar.
-        return null;
+
+    	if (0 > indice || this.CAPACIDAD <= indice || cantidadCampeones <= 0)
+    		throw new PosicionInvalidaException("ERROR: Posicion invalida");
+    	
+    	Campeon auxiliar = this.banco.obtener(indice);
+    	
+    	if (auxiliar == null)
+    		throw new PosicionInvalidaException("ERROR: Posicion libre");
+    	else
+    	{
+    		this.banco.limpiar(indice);
+    		cantidadCampeones--;
+    	}
+    	
+        return auxiliar;
     }
 
     /**
@@ -68,8 +116,8 @@ public class Banco {
      * @return la capacidad del banco.
      */
     public int obtenerCapacidad() {
-        // TODO: Completar.
-        return 0;
+
+        return this.CAPACIDAD;
     }
 
     /**
@@ -78,7 +126,7 @@ public class Banco {
      * @return la cantidad de posiciones ocupadas.
      */
     public int obtenerCantidad() {
-        // TODO: Completar.
-        return 0;
+
+        return this.cantidadCampeones;
     }
 }
