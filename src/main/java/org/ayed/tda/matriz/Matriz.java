@@ -164,7 +164,7 @@ public class Matriz<T> {
         // TODO: Completar.
     	if (0 > i || i >= dimensionFilas)
     		throw new IndiceNoValidoException("El indice 'fila' no es válido");
-    	else if (0 > j || j >= dimensionColumnas)
+    	 if (0 > j || j >= dimensionColumnas)
     		throw new IndiceNoValidoException("El indice 'columna' no es válido");
     	
     	this.matriz[i][j] = valor;
