@@ -1,5 +1,7 @@
 package org.ayed.tft.tienda;
 
+
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.Rareza;
@@ -10,13 +12,19 @@ import org.ayed.tft.campeon.Rareza;
  * Guarda una única definición por campeón, identificada por su nombre.
  */
 public class Catalogo {
+	
+	private VectorDinamico<Campeon> catalogo;
+	private int cantidadCampeones;
+	private final int CAPACIDAD_INICIAL = 0;
+	
     /**
      * Constructor de Catalogo.
      * <p>
      * Crea un catálogo vacío.
      */
     public Catalogo() {
-        // TODO: Completar.
+        this.catalogo = new VectorDinamico<>();
+        this.cantidadCampeones = CAPACIDAD_INICIAL;
     }
 
     /**
@@ -29,7 +37,26 @@ public class Catalogo {
      * @throws IllegalArgumentException si el campeón es nulo.
      */
     public void agregar(Campeon campeon) {
-        // TODO: Completar.
+
+    	if (campeon == null)
+    		throw new IllegalArgumentException("ERROR: El campeon no puede ser nulo" );
+    	
+
+    	int i = 0;
+    		
+    	// Mientras los nombres no coincidan y siga dentro del vectorDinamico catálogo
+    	while (i < this.catalogo.tamanio() && campeon.obtenerNombre().compareTo(this.catalogo.obtener(i).obtenerNombre()) != 0)
+    		i++;
+    	
+    	if (i >= this.catalogo.tamanio())
+    	{
+    		this.catalogo.agregar(campeon);
+    		this.cantidadCampeones++;
+    	}
+    	else
+    		this.catalogo.cambiar(i, campeon);
+
+    	
     }
 
     /**
@@ -42,8 +69,25 @@ public class Catalogo {
      * @throws CampeonNoEncontradoException  si no hay un campeón con ese nombre.
      */
     public Campeon obtener(String nombre) {
-        // TODO: Completar.
-        return null;
+
+    	
+    	if (nombre == null || nombre.isBlank())
+    		throw new IllegalArgumentException("ERROR: Nombre nulo");
+    	
+    	if (this.catalogo.vacio())
+    		throw new CampeonNoEncontradoException("ERROR: Catalogo vacío");
+    	
+    	
+    	int i = 0;
+    	
+    	while (i < this.catalogo.tamanio() && nombre.compareTo(this.catalogo.obtener(i).obtenerNombre()) != 0)
+    			i++;
+    	
+    	
+    	if (i >= this.catalogo.tamanio())
+    		throw new CampeonNoEncontradoException("ERROR: El campeon no fue encontrado");
+    
+        return this.catalogo.obtener(i);
     }
 
     /**
@@ -52,8 +96,8 @@ public class Catalogo {
      * @return la cantidad de campeones distintos.
      */
     public int obtenerCantidad() {
-        // TODO: Completar.
-        return 0;
+
+        return this.cantidadCampeones;
     }
 
     /**
@@ -65,8 +109,18 @@ public class Catalogo {
      * @throws IllegalArgumentException si la rareza es nula.
      */
     public int obtenerCantidad(Rareza rareza) {
-        // TODO: Completar.
-        return 0;
+    	if (rareza == null)
+    		throw new IllegalArgumentException("ERROR: La rareza es nula");
+    	
+    	int cantidadRareza = 0;
+    	
+    	for (int i = 0; i < this.catalogo.tamanio(); i++)
+    	{
+    		if (this.catalogo.obtener(i).obtenerRareza() == rareza)
+    			cantidadRareza++;
+    	}
+
+        return cantidadRareza;
     }
 
     /**
@@ -81,7 +135,25 @@ public class Catalogo {
      * @throws PosicionInvalidaException si el índice está fuera de rango.
      */
     public Campeon obtener(Rareza rareza, int indice) {
-        // TODO: Completar.
-        return null;
+    	if (rareza == null)
+    		throw new IllegalArgumentException("ERROR: La rareza es nula");
+    	int cantidadRareza = obtenerCantidad(rareza);
+    	
+    	if (0 > indice || cantidadRareza <= indice)
+    		throw new PosicionInvalidaException("ERROR: La posicion esta fuera de rango");
+    	
+    	Campeon auxCampeon;
+    	int aux = 0;
+    	int i = 0; // Indice real
+    	while (aux < indice && i < cantidadRareza)
+    	{
+    		if (this.catalogo.obtener(i).obtenerRareza() == rareza)
+    			aux++;
+    		i++;
+    	}
+    	
+    	auxCampeon = this.catalogo.obtener(i);
+    	
+        return auxCampeon;
     }
 }
