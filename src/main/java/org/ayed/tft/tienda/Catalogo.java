@@ -39,7 +39,7 @@ public class Catalogo {
     public void agregar(Campeon campeon) {
 
     	if (campeon == null)
-    		throw new IllegalArgumentException("ERROR: El campeon no puede ser nulo" );
+    		throw new IllegalArgumentException("ERROR: El campeon no puede ser nulo");
     	
 
     	int i = 0;
