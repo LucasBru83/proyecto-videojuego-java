@@ -131,10 +131,11 @@ public class Campeon {
      * @throws IllegalStateException si el campeón ya alcanzó el máximo de estrellas.
      */
     public void subirEstrella() {
+    	
         if (this.estrellas >= 3 || this.estrellas < 1)
         	throw new IllegalStateException("ERROR: Cantidad maxima de estrellas alcanzada");
-        
         this.estrellas++;
+        
         if (this.estrellas == 2)
         {
         	this.estadisticasActuales.aumentarValor(Estadistica.VIDA, estadisticasBase.obtenerValor(Estadistica.VIDA));
@@ -145,7 +146,7 @@ public class Campeon {
         {
         	this.estadisticasActuales.aumentarValor(Estadistica.VIDA, estadisticasActuales.obtenerValor(Estadistica.VIDA));
         	this.estadisticasActuales.aumentarValor(Estadistica.DANIO, estadisticasActuales.obtenerValor(Estadistica.DANIO));
-        	this.vidaEnCombate = estadisticasActuales.obtenerValor(Estadistica.VIDA); // vida_total: 225 (si la vidaBase es 100)
+        	this.vidaEnCombate = estadisticasActuales.obtenerValor(Estadistica.VIDA); 
         	this.manaEnCombate = 0;
         }
     }

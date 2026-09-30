@@ -1,5 +1,6 @@
 package org.ayed.tft.ejercito;
 
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
@@ -24,6 +25,17 @@ import org.ayed.tft.tienda.Tienda;
  * tantos campeones como indique su nivel.
  */
 public class Ejercito {
+	private static final int NIVEL_INICIAL = 0;
+	private static final int ORO_INICIAL = 0;
+	
+	private Tienda tienda;
+	private Banco banco;
+	private Tablero tablero;
+	private VectorDinamico<Objeto> inventarioObjetos;
+	private int oro;
+	private int nivel;
+	
+	
     /**
      * Constructor de Ejercito.
      * <p>
@@ -39,6 +51,16 @@ public class Ejercito {
      */
     public Ejercito(Tienda tienda, Banco banco, Tablero tablero) {
         // TODO: Completar.
+    	
+    	if (tienda == null || banco == null || tablero == null)
+    		throw new IllegalArgumentException("ERROR: algún parametro para el constructor de Ejercito es nulo");
+    	
+    	this.tienda = tienda;
+    	this.banco = banco;
+    	this.tablero = tablero;
+    	this.inventarioObjetos = new VectorDinamico<>();
+    	this.oro = ORO_INICIAL;
+    	this.nivel = NIVEL_INICIAL;
     }
 
     /**
@@ -47,8 +69,7 @@ public class Ejercito {
      * @return la cantidad de oro disponible.
      */
     public int obtenerOro() {
-        // TODO: Completar.
-        return 0;
+        return this.oro;
     }
 
     /**
@@ -59,7 +80,10 @@ public class Ejercito {
      * @throws IllegalArgumentException si la cantidad es negativa.
      */
     public void agregarOro(int cantidad) {
-        // TODO: Completar.
+    	if (cantidad < 0)
+    		throw new IllegalArgumentException("ERROR: Cantidad de oro a agregar negativa");
+    	
+        this.oro += cantidad;
     }
 
     /**

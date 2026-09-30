@@ -145,15 +145,37 @@ public class Catalogo {
     	Campeon auxCampeon;
     	int aux = 0;
     	int i = 0; // Indice real
-    	while (aux < indice && i < cantidadRareza)
+    	boolean encontrado = false;
+    	
+    	if (indice > 0)
     	{
-    		if (this.catalogo.obtener(i).obtenerRareza() == rareza)
-    			aux++;
-    		i++;
+    		while (!encontrado && i < this.catalogo.tamanio())
+        	{
+    			auxCampeon = this.catalogo.obtener(i);
+        		if (auxCampeon.obtenerRareza().equals(rareza) && aux < indice)
+        		{
+        			aux++;
+        			i++;
+        		}
+        		else if (auxCampeon.obtenerRareza().equals(rareza) && aux == indice)
+        			encontrado = true;
+        		else
+        			i++;
+        	}
     	}
     	
     	auxCampeon = this.catalogo.obtener(i);
     	
         return auxCampeon;
     }
+    
+    public Campeon obtener(int indice) {
+    	if (0 > indice || indice >= this.catalogo.tamanio())
+    		throw new IllegalArgumentException("ERROR: Indice fuera de rango");
+    	
+    	if (this.catalogo.vacio())
+    		throw new IllegalStateException("ERROR: El catalogo no fue inicializado en el constructor tienda");
+    	
+    	return this.catalogo.obtener(indice);
+    };
 }
