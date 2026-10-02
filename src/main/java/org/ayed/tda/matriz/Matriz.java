@@ -188,4 +188,53 @@ public class Matriz<T> {
     public int columnas() {
         return dimensionColumnas;
     }
+    
+    /**
+     * Cuenta si la matriz tiene todos sus espacios vacios.
+     *
+     * @return Devuelve true si la matriz contiene todos sus espacios null.
+     */
+    public boolean vacio() {
+    	boolean elementoEncontrado = false;
+    	int i = 0;
+    	int j = 0;
+    	
+    	while (i < this.filas() && !elementoEncontrado)
+    	{
+    		j = 0;
+    		while (j < this.columnas() && !elementoEncontrado)
+    		{
+    			if (matriz[i][j] != null)
+    				elementoEncontrado = true;
+    			j++;
+    		}
+    		i++;
+    	}
+        return !elementoEncontrado;
+    }
+    
+    /**
+     * Cuenta si la fila indicada esta vacia.
+     *
+     * @param fila fila a recorrer
+     * @return Devuelve false si la fila contiene todos sus espacios null.
+     * 
+     * @throws IllegalArgumentException si fila > filas() - 1
+     */
+    public boolean filaVacia(int fila) {
+    	if (fila >= this.filas())
+    		throw new IllegalArgumentException("ERROR: fila fuera de rango");
+    	
+    	boolean elementoEncontrado = false;
+    	int i = 0;
+    	
+    	
+    	while (i < this.columnas() && !elementoEncontrado)
+    	{
+    		if (matriz[fila][i] != null)
+    			elementoEncontrado = true;		
+    		i++;
+    	}
+        return !elementoEncontrado;
+    }
 }

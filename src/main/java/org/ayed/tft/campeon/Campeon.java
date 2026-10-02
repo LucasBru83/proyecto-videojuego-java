@@ -336,10 +336,11 @@ public class Campeon {
     @Override
     public boolean equals(Object otro) {
     	boolean rta = false;
-        if (otro.getClass() == this.getClass())
+
+        if (otro != null && otro.getClass() == this.getClass())
         {
         	Campeon otroAuxiliar = (Campeon) otro;
-        	if (this.nombre.equals(otroAuxiliar.nombre) && this.estrellas == otroAuxiliar.obtenerEstrellas())
+        	if (this.nombre.compareTo(otroAuxiliar.nombre) == 0 && this.estrellas == otroAuxiliar.obtenerEstrellas())
         		rta = true;
         }
         return rta;

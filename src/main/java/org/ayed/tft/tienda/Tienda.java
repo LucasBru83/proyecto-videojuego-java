@@ -87,6 +87,35 @@ public class Tienda {
 
         return respuesta; 
     }
+    
+    /**
+     * Busca en la reserva la instancia de ReservaCopias asociada a un nombre de Campeon.
+     * 
+     * @param nombreCampeon Campeón a buscar en la reserva.
+     * @return El registro ReservaCopias si existe o null si no pertenece a la reserva.
+     * 
+     * 
+     */
+    private ReservaCopias buscarReserva(String nombreCampeon) {
+
+       ReservaCopias reservaActual;
+       ReservaCopias respuesta = null;
+       boolean encontrado = false;
+       int i = 0;
+       while (!encontrado && i < this.reservaCopias.tamanio())
+       {
+    	   reservaActual = this.reservaCopias.obtener(i);
+    	   
+    	   if (reservaActual.obtenerCampeon().obtenerNombre().compareTo(nombreCampeon) == 0)
+    	   {
+    		   encontrado = true;
+    		   respuesta = reservaActual;
+    	   }
+    	   i++;
+       }
+
+        return respuesta; 
+    }
 
     
     /**
@@ -108,7 +137,7 @@ public class Tienda {
      * Limpia la tienda y actualiza las copias en reserva de los campeones que quedaron sin comprar.
      *
      */
-    private void limpiarTienda()
+    public void limpiarTienda()
     {
     	Campeon campeonAux;
     	
@@ -447,4 +476,45 @@ public class Tienda {
     	
         return copiasDisponibles;
     }
+    
+    /**
+     * 
+     * @return cantidad de campeones con copias inicializados en la reserva.
+     */
+    public int obtenerCantidadCampeonesReserva() {
+    	return this.reservaCopias.tamanio();
+    }
+    
+    /**
+     * Obtiene un vector de todos los nombres de los campeones agregados en reservaCopias
+     * 
+     * @return nombres vector de nombres (String)
+     */
+    public VectorDinamico<String> obtenerNombresReserva() {
+    	VectorDinamico<String> nombres = new VectorDinamico<>();
+    	for (int i = 0; i < this.reservaCopias.tamanio(); i++)
+    		nombres.agregar(this.reservaCopias.obtener(i).obtenerCampeon().obtenerNombre());
+    	
+    	return nombres;
+    }
+    
+    /**
+     * Insertar copias restantes.
+     * <p>
+     * Solo valido para uso en cargar Partida.
+     * 
+     * @param nombreCampeon nombre del campeon a insertar copias
+     * @param cantidadNuevaCopias valor int a insertar
+     * @throws IllegalArgumentException si nombreCampeon es nulo o esta vacio o cantidadNuevaCopas es negativo
+     */
+    public void establecerCopiasRestantes(String nombreCampeon, int cantidadNuevaCopias) {
+        if (nombreCampeon == null || nombreCampeon.isBlank() || cantidadNuevaCopias < 0)
+            throw new IllegalArgumentException("ERROR: Parámetros inválidos para establecer copias.");
+
+        ReservaCopias reserva = buscarReserva(nombreCampeon);
+
+        reserva.insertarCopias(cantidadNuevaCopias);
+      
+    }
+    
 }

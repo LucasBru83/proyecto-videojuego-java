@@ -111,6 +111,13 @@ public class Tablero {
     	
         return aux;
     }
+    
+    public void limpiar () {
+    	for (int i = 0; i < this.cantidadFilas; i++)
+    		for (int j = 0; j < this.cantidadColumnas; j++)
+    			this.tablero.asignar(i, j, null);
+    	this.cantidadCeldasOcupadas = 0;
+    }
 
     /**
      * Mueve un campeón de una celda a otra.

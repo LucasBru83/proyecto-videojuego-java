@@ -52,7 +52,7 @@ public class Banco {
     	int i = 0;
     	
     	// Aumentar la pos hasta que encuentre lugar
-    	while (this.banco.obtener(i) != null && i < this.CAPACIDAD)
+    	while (i < this.CAPACIDAD && this.banco.obtener(i) != null)
     		i++;
     	
     	try {
@@ -66,6 +66,11 @@ public class Banco {
     	}
     	return posicion;
     }
+    
+    public void insertar(int indice, Campeon campeon) {
+    	this.banco.asignar(indice, campeon);
+    	this.cantidadCampeones++;
+    }
 
     /**
      * Obtiene el campeón que ocupa la posición indicada, sin quitarlo.
@@ -78,7 +83,7 @@ public class Banco {
     public Campeon obtener(int indice) {
     	
     	if (0 > indice || this.CAPACIDAD <= indice )
-    		throw new PosicionInvalidaException("ERROR: Posicion invalida");
+    		throw new PosicionInvalidaException("ERROR: Posicion invalida al obtener campeon del banco");
     	
     	// java inicializa en un vectorEstatico null en todas las posiciones sin asignar.
         return this.banco.obtener(indice);
@@ -94,13 +99,13 @@ public class Banco {
      */
     public Campeon quitar(int indice) {
 
-    	if (0 > indice || this.CAPACIDAD <= indice || cantidadCampeones <= 0)
-    		throw new PosicionInvalidaException("ERROR: Posicion invalida");
+    	if (0 > indice || this.CAPACIDAD <= indice)
+    		throw new PosicionInvalidaException("ERROR: Posicion fuera de rango.");
     	
     	Campeon auxiliar = this.banco.obtener(indice);
     	
     	if (auxiliar == null)
-    		throw new PosicionInvalidaException("ERROR: Posicion libre");
+    		throw new PosicionInvalidaException("ERROR: Posicion libre.");
     	else
     	{
     		this.banco.limpiar(indice);
@@ -110,6 +115,9 @@ public class Banco {
         return auxiliar;
     }
 
+    public void limpiar(int indice) {
+    	this.banco.limpiar(indice);
+    }
     /**
      * Obtiene la cantidad de posiciones del banco.
      *

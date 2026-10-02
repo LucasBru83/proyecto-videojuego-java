@@ -64,14 +64,33 @@ public class ReservaCopias {
         /**
          * Suma una copia.
          *
-         * @throws IllegalStateException si hay mas o igual cantidad de copiasDisponibles que la cantidadInicial.
+         * @throws logger.warning si hay mas o igual cantidad de copiasDisponibles que la cantidadInicial.
          */
         public void sumarCopia() {
         	// if (this.copiasDisponibles >= this.copiasIniciales)
         		// throw new IllegalStateException("ERROR: Las copias disponibles no pueden superar la cantidad inicial");
         	this.copiasDisponibles++;
         	
-        	if (this.copiasDisponibles > this.copiasIniciales) {
+        	if (this.copiasDisponibles > this.copiasIniciales)
+        	{
+                logger.warning("[ADVERTENCIA] Las copias de " + this.campeon.obtenerNombre() + " superaron el límite inicial. Copias actuales: "
+                				+ this.copiasDisponibles + ", copiasIniciales: " + this.copiasIniciales);
+            }
+        }
+        
+        /**
+         * Suma una copia.
+         *
+         * @throws logger.Warning si hay mas o igual cantidad de copiasDisponibles que la cantidadInicial.
+         */
+        public void insertarCopias(int nuevaCantidad)
+        {
+        	// if (this.copiasDisponibles >= this.copiasIniciales)
+        		// throw new IllegalStateException("ERROR: Las copias disponibles no pueden superar la cantidad inicial");
+        	this.copiasDisponibles = nuevaCantidad;
+        	
+        	if (this.copiasDisponibles > this.copiasIniciales)
+        	{
                 logger.warning("[ADVERTENCIA] Las copias de " + this.campeon.obtenerNombre() + " superaron el límite inicial. Copias actuales: "
                 				+ this.copiasDisponibles + ", copiasIniciales: " + this.copiasIniciales);
             }
