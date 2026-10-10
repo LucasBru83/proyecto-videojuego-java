@@ -112,6 +112,10 @@ public class Tablero {
         return aux;
     }
     
+    
+    /**
+     * Limpia las celdas del tablero para dejarlas todas en null
+     */
     public void limpiar () {
     	for (int i = 0; i < this.cantidadFilas; i++)
     		for (int j = 0; j < this.cantidadColumnas; j++)

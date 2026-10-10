@@ -169,6 +169,15 @@ public class Catalogo {
         return auxCampeon;
     }
     
+    /**
+     * Obtiene el campeon por indice de catalogo.
+     * 
+     * @param indice indice del campeon en el catalogo
+     * @return campeon en ese indice
+     * @throws IllegalArgumentException indice fuera de rango
+     * @throws IllegalStateException catalogo vacio
+     * 
+     */
     public Campeon obtener(int indice) {
     	if (0 > indice || indice >= this.catalogo.tamanio())
     		throw new IllegalArgumentException("ERROR: Indice fuera de rango");

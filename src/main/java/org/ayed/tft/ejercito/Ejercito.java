@@ -606,6 +606,24 @@ public class Ejercito {
     public int obtenerCantidadObjetos() {
     	return this.inventarioObjetos.tamanio();
     }
+    
+    /**
+     * Obtiene la cantidad de campeones desplegados en el tablero.
+     *
+     * @return la cantidad int de campeones.
+     */
+    public int obtenerCantidadCampeonesTablero() {
+    	return this.tablero.obtenerCantidad();
+    }
+    
+    /**
+     * Obtiene la cantidad de campeones desplegados en el banco.
+     *
+     * @return la cantidad int de campeones.
+     */
+    public int obtenerCantidadCampeonesBanco() {
+    	return this.banco.obtenerCantidad();
+    }
 
     /**
      * Obtiene un objeto del inventario del jugador, sin quitarlo.

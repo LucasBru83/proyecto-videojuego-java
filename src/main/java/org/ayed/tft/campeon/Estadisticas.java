@@ -39,6 +39,23 @@ public class Estadisticas {
         this.manaMaximo = manaMaximo;
         this.manaPorAtaque = manaPorAtaque;
     }
+    
+    /**
+     * Constructor de copia de Estadistica
+     * 
+     * @param estadisticaOriginal estadistica a copiar
+     */
+    public Estadisticas(Estadisticas estadisticaOriginal) {
+    	if (estadisticaOriginal == null) {
+            throw new IllegalArgumentException("ERROR: Estadisticas a copiar nulas");
+        }
+        this.vida = estadisticaOriginal.vida;
+        this.danio = estadisticaOriginal.danio;
+        this.rango = estadisticaOriginal.rango;
+        this.cadencia = estadisticaOriginal.cadencia;
+        this.manaMaximo = estadisticaOriginal.manaMaximo;
+        this.manaPorAtaque = estadisticaOriginal.manaPorAtaque;
+    }
 
     /**
      * Obtiene el valor base de una estadística.

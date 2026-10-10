@@ -24,4 +24,6 @@ public interface Objeto {
      * @return la bonificación, o cero si el objeto no afecta esa estadística.
      */
     int obtenerBonificacion(Estadistica estadistica);
+    
+    
 }

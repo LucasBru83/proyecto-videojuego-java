@@ -83,13 +83,16 @@ public class Campeon {
     	if (campeon == null)
     		throw new IllegalArgumentException("ERROR: El campeon a copiar es nulo.");
     	
-    	this.nombre = campeon.nombre;
-    	this.rareza = campeon.rareza;
-        this.estadisticasBase = campeon.estadisticasBase;
-        this.estadisticasActuales = campeon.estadisticasActuales;
+    	this.nombre = campeon.nombre; // String
+    	this.rareza = campeon.rareza; // enum
+    	
+        this.estadisticasBase = new Estadisticas(campeon.estadisticasBase);
+        this.estadisticasActuales = new Estadisticas(campeon.estadisticasActuales);
+        
         this.vidaEnCombate = campeon.estadisticasActuales.obtenerValor(Estadistica.VIDA);
         this.manaEnCombate = 0;
-        this.estrellas = campeon.estrellas;
+        
+        this.estrellas = campeon.estrellas; // tipo primitivo int
         this.objetos = new VectorDinamico<>();
         
     }

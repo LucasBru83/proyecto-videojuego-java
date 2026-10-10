@@ -4,6 +4,10 @@ import org.ayed.tda.comparador.Comparador;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.tupla.Tupla;
 
+/* Anotaciones
+ * 
+ *  El diccionario es un ABB */
+
 /**
  * Diccionario asociativo (clave, valor) que mantiene
  * el orden de los datos en base a su clave y al

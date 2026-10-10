@@ -1,0 +1,20 @@
+ORO:10
+NIVEL:2
+[BANCO]
+2,Garen,1,NINGUNO
+3,Veigar,1,NINGUNO
+4,Veigar,1,NINGUNO
+[TABLERO]
+4,1,Blitzcrank,1,NINGUNO
+5,6,Blitzcrank,1,Espadón:DANIO:15
+[INVENTARIO]
+Cinturón de Gigante:VIDA:150
+Vara Innecesariamente Larga:DANIO:20
+[RESERVA_TIENDA]
+Garen,80
+Nidalee,81
+Ahri,63
+Blitzcrank,61
+Veigar,34
+Draven,18
+Yasuo,9
