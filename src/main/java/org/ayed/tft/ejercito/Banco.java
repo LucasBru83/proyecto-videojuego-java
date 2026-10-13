@@ -3,7 +3,9 @@ package org.ayed.tft.ejercito;
 import org.ayed.tda.vector.VectorEstatico;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.campeon.Campeon;
+import org.ayed.tft.tienda.Tienda;
 
+import java.util.logging.*;
 /**
  * Banco de campeones del jugador.
  * <p>
@@ -12,6 +14,8 @@ import org.ayed.tft.campeon.Campeon;
  * entre posiciones ocupadas.
  */
 public class Banco {
+	private static final Logger logger = Logger.getLogger(Tienda.class.getName());
+
 	private final int CAPACIDAD;
 	private final int CANTIDAD_INICIAL = 0; // Todo banco inicia con 0 campeones
 	private int cantidadCampeones;
@@ -115,8 +119,22 @@ public class Banco {
         return auxiliar;
     }
 
+    /**
+     * coloca la posicion indice en null
+     * 
+     * @param indice indice a limpiar. Banco.cantidadCampeones > 0
+     */
     public void limpiar(int indice) {
-    	this.banco.limpiar(indice);
+    	
+    	if ((0 <= indice || indice < this.banco.tamanio()) && this.cantidadCampeones > 0)
+    	{
+    		this.banco.limpiar(indice);
+        	this.cantidadCampeones--;
+    	} else
+    	{
+    		logger.warning("[ADVERTENCIA]: no se puede limpiar, rango equivocado o no hay campeones.");
+    	}
+    	
     }
     /**
      * Obtiene la cantidad de posiciones del banco.

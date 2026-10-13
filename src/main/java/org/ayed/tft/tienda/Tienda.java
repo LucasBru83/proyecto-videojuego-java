@@ -1,6 +1,7 @@
 package org.ayed.tft.tienda;
 
 import org.ayed.tda.vector.VectorDinamico;
+import java.util.logging.*;
 import org.ayed.tda.vector.VectorEstatico;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
@@ -18,6 +19,7 @@ import org.ayed.tft.campeon.Rareza;
  * Un mismo campeón puede aparecer en más de una oferta del mismo refresco.
  */
 public class Tienda {
+	private static final Logger logger = Logger.getLogger(Tienda.class.getName());
 	private static final int CAPACIDAD_FIJA = 5;
 	private static final int CANTIDAD_RAREZAS_DISPONIBLES = Rareza.values().length; // .values() devuelve un array de los enum declarados. Lenght la cantidad.
 	private static final int COPIAS_DOS_ESTRELLAS = 3;
@@ -29,6 +31,35 @@ public class Tienda {
 	private Catalogo catalogo;
 	private RNG rng;
 	
+    /**
+     * Constructor de Tienda con tienda propia.
+     * <p>
+     * La reserva arranca con tantas copias de cada campeón del catálogo como
+     * indique su rareza, y la tienda queda refrescada.
+     *
+     * @param catalogo Catálogo del que salen los campeones ofrecidos.
+     *                 No puede ser nulo.
+     * @param rng      Fuente de aleatoriedad con la que se sortean las ofertas.
+     *                 No puede ser nula.
+     * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
+     */
+    public Tienda(Catalogo catalogo, RNG rng) {
+        if (catalogo == null || rng == null)
+        	throw new IllegalArgumentException("ERROR: Catalogo y/o rng son nulos");
+        
+        this.tienda = new VectorEstatico<>(CAPACIDAD_FIJA);
+        this.reservaCopias = new VectorDinamico<>();
+        
+        for (int i = 0; i < catalogo.obtenerCantidad(); i++)
+        	this.reservaCopias.agregar(new ReservaCopias(catalogo.obtener(i)));
+        
+        this.catalogo = catalogo;
+        this.rng = rng;
+        	
+        refrescar();
+        
+    }
+    
     /**
      * Constructor de Tienda con reserva Global.
      * <p>
@@ -84,7 +115,7 @@ public class Tienda {
     }
     
     /**
-     * Busca en la reserva la instancia de ReservaCopias asociada a un nombre de Campeon.
+     * Busca en la reserva la instancia de ReservaCopias asociada a un NOMBRE de Campeon.
      * 
      * @param nombreCampeon Campeón a buscar en la reserva.
      * @return El registro ReservaCopias si existe o null si no pertenece a la reserva.
@@ -129,7 +160,7 @@ public class Tienda {
     
     
     /**
-     * Limpia la tienda y actualiza las copias en reserva de los campeones que quedaron sin comprar.
+     * Limpia la tienda.
      *
      */
     public void limpiarTienda()
@@ -159,7 +190,7 @@ public class Tienda {
     private <T> boolean buscarElemento(T datoBuscado, VectorDinamico<T> vector)
     {
     	if (datoBuscado == null || vector == null)
-    		throw new IllegalArgumentException("ERROR: datoBuscado es nulo o el vector es nulo o esta vacio");
+    		throw new IllegalArgumentException("ERROR: datoBuscado o el vector es null");
     	boolean encontrado = false;
     	int i = 0;
     	T elementoActual;
@@ -198,11 +229,11 @@ public class Tienda {
     		reservaAux =  this.reservaCopias.obtener(i);
     		copiasYaOfertadas = contarEnTienda(reservaAux.obtenerCampeon()); // Devuelve las copas ya ofertadas
     		copiasActuales = reservaAux.obtenerCopias() - copiasYaOfertadas;
-    		rarezaAux = reservaAux.obtenerCampeon().obtenerRareza(); // Rareza sorteada entre las rarezas con copias actualizadas.
+    		rarezaAux = reservaAux.obtenerCampeon().obtenerRareza(); // Rareza del campeon en esa iteracion
     		
     		// Se agrega la rareza si tiene copias y ademas no esta ya en el vector.
     		if (copiasActuales > 0 && !buscarElemento(rarezaAux, rarezasDisponibles))
-    			rarezasDisponibles.agregar(reservaAux.obtenerCampeon().obtenerRareza()); // Busqueda secuencial! (O(N))
+    			rarezasDisponibles.agregar(rarezaAux); // Busqueda secuencial! (O(N))
     		
     		i++;
     	}
@@ -293,7 +324,7 @@ public class Tienda {
     	Rareza rarezaSorteada;
     	
     	int campeonesInsertados = 0;
-    	int posiciones = 0;
+    	//int posiciones = 0;
     	
     	boolean reservaAgotada = false;
     	
@@ -304,17 +335,16 @@ public class Tienda {
     	/*PARTE 2: ARMAR NUEVAMENTE LA TIENDA*/
     	
     	// CAPACIDAD_FIJA = capacidad del vector this.tienda
-    	while (posiciones < CAPACIDAD_FIJA && !reservaAgotada)
+    	while (campeonesInsertados < CAPACIDAD_FIJA && !reservaAgotada)
     	{
 	    	// Vector Rarezas con las cuales tengan disponible copias
 	    	rarezasDisponibles = obtenerRarezasDisponibles();
-	    	// Sortear rareza entre las que tengan campeones disponibles
+	    	// Sortear rareza entre las que tengan campeones disponibles (null si no hay)
 	    	rarezaSorteada = sortearElemento(rarezasDisponibles);
 	
 	    	if (rarezaSorteada != null)
 	    	{
 	    		// devolvió una rareza, entonces hay campeones disponibles para sortear e insertar en la tienda.
-	    		
 	    		// Vector de referencias a ReservaCopias que contiene los campeones de la rareza indicada con copias disponibles.
 	    		campeonesDisponibles = obtenerCampeonesDisponibles(rarezaSorteada);
 	    		
@@ -324,14 +354,10 @@ public class Tienda {
 	    		{
 	    			this.tienda.asignar(campeonesInsertados, campeonSorteado.obtenerCampeon());
 	    			campeonesInsertados++; // = 0 => No quedan campeones con copias Disponibles.
-	    			
 	    		}
 	    		
 	    	} else
 	    		reservaAgotada = true;
-	    	
-	    	
-	    	posiciones++; // Control de while max 5 (Posiciones de la oferta)
     	}
     	
  
@@ -357,8 +383,12 @@ public class Tienda {
     public Campeon obtenerOferta(int indice) {
         if (0 > indice || this.obtenerCantidadOfertas() <= indice)
         	throw new PosicionInvalidaException("ERROR: Posicion invalida en la tienda");
-        
-        return this.tienda.obtener(indice);
+        Campeon copiaMuestreo = null;
+        Campeon referenciaTienda = this.tienda.obtener(indice);
+        if (referenciaTienda != null)
+        		copiaMuestreo = new Campeon(referenciaTienda);
+       
+        return copiaMuestreo;
     }
 
     /**
@@ -386,17 +416,18 @@ public class Tienda {
     	ReservaCopias reservaAux;
     	campeonComprado = this.tienda.obtener(indice);
     	
-    	if (campeonComprado != null)
+    	reservaAux = buscarReserva(campeonComprado);
+    	if (reservaAux.obtenerCopias() > 0)
     	{
-    		// Resto las copias totales de ese campeon (en su generico)
-    		reservaAux = buscarReserva(campeonComprado);
-    		if (reservaAux.obtenerCopias() > 0)
-    			reservaAux.restarCopia();
-    		
-    		// Le entrego una copia al usuario
+    		reservaAux.restarCopia();
     		copiaCampeon = new Campeon(campeonComprado);
+    	} else
+    	{
+    		logger.warning("[ADVERTENCIA]: La tienda muestra un campeón sin copias disponibles");
+    		copiaCampeon = null;
     	}
-    	
+
+
     	this.tienda.limpiar(indice); 
     								
     	
@@ -510,8 +541,12 @@ public class Tienda {
             throw new IllegalArgumentException("ERROR: Parámetros inválidos para establecer copias.");
 
         ReservaCopias reserva = buscarReserva(nombreCampeon);
+        if (reserva != null)
+        	reserva.insertarCopias(cantidadNuevaCopias);
+        else
+    		logger.warning("[ADVERTENCIA]: El nombre " + nombreCampeon +
+    				" no fue encontrado en la reserva de copias al cargar la partida");
 
-        reserva.insertarCopias(cantidadNuevaCopias);
       
     }
     

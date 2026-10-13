@@ -206,7 +206,8 @@ public class Main {
         System.out.println("    Nombre: " + campeon.obtenerNombre() +
         		" | Rareza: " + campeon.obtenerRareza() + 
                 " | ★" + campeon.obtenerEstrellas() + 
-                " | Vida: " + campeon.obtenerVidaActual() + 
+                " | Vida Actual: " + campeon.obtenerVidaActual() +
+                " | Vida Maxima: " + campeon.obtenerEstadistica(Estadistica.VIDA) +
                 " | Daño: " + campeon.obtenerEstadistica(Estadistica.DANIO) +
                 " | Rango: " + campeon.obtenerEstadistica(Estadistica.RANGO) + 
                 " | Cadencia: " + campeon.obtenerEstadistica(Estadistica.CADENCIA) +

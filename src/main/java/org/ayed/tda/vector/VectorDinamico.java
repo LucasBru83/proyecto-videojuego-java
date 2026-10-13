@@ -221,6 +221,11 @@ public class VectorDinamico<T> {
     		this.datos[i] = this.datos[i + 1];
     	this.datos[this.cantidadElementos] = null;
     	
+    	// Reduccion de capacidad si es necesario
+		
+		if ((this.capacidad / 3 ) > this.cantidadElementos)
+			modificarCapacidad(this.capacidad / 2);
+    	
         return aux;
     }
 

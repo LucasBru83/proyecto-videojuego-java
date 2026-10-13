@@ -14,6 +14,7 @@ import org.ayed.tft.tablero.Tablero;
 import org.ayed.tft.tienda.CampeonNoEncontradoException;
 import org.ayed.tft.tienda.Catalogo;
 import org.ayed.tft.tienda.OfertaVaciaException;
+import org.ayed.tft.tienda.ReservaCopias;
 import org.ayed.tft.tienda.Tienda;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -737,20 +738,29 @@ public class Ejercito {
      * 		NOMBRE:estadisticaAfectada:Bonificacion
      * 
      * @param objeto objeto a serializar
-     * @return objeto String serializado (con sus partes divididas por ":" para un futuro split)
+     * @return objeto String serializado (con sus partes divididas por ":" para un futuro split) o "NINGUNO" si no hay estadistica coincidiente
      */
     private String serializarObjeto(Objeto objeto) {
-        String estadisticaNombre = "DANIO";
+        String estadisticaNombre = "NINGUNO";
         int valor = 0;
+        int bonificacion = 0;
+        boolean encontrado = false;
+        
+        Estadistica[] estadisticas = Estadistica.values();
+        int i = 0;
+        
 
-        for (Estadistica estadistica : Estadistica.values())
+        // Si no encuentra estadistica devuelve "NINGUNO"
+        while (i < estadisticas.length && !encontrado)
         {
-            int bonificacion = objeto.obtenerBonificacion(estadistica);
+            bonificacion = objeto.obtenerBonificacion(estadisticas[i]);
             if (bonificacion != 0)
             {
-                estadisticaNombre = estadistica.name();
+                estadisticaNombre = estadisticas[i].name();
                 valor = bonificacion;
+                encontrado = true;
             }
+            i++;
         }
 
         return objeto.obtenerNombre() + ":" + estadisticaNombre + ":" + valor;
@@ -1026,6 +1036,8 @@ public class Ejercito {
                     // Estrellas
                     estrellasBanco = Integer.parseInt(partesBanco[PARTE_ESTRELLAS_BANCO]);
                     // Plantilla de Campeon
+                    if (nombreCampeonBanco.compareTo("null") != 0 )
+                		plantillaCampeonBanco = catalogo.obtener(nombreCampeonBanco);
                     plantillaCampeonBanco = catalogo.obtener(nombreCampeonBanco);
                     
                     if (plantillaCampeonBanco == null)
@@ -1068,7 +1080,8 @@ public class Ejercito {
                     nombreCampeonTablero = partesTablero[PARTE_NOMBRE_TABLERO];              
                     estrellasTablero = Integer.parseInt(partesTablero[PARTE_ESTRELLAS_TABLERO]);
 
-                    plantillaCampeonTablero = catalogo.obtener(nombreCampeonTablero);
+                    if (nombreCampeonTablero.compareTo("null") != 0 )
+                    		plantillaCampeonTablero = catalogo.obtener(nombreCampeonTablero);
                     
                     if (plantillaCampeonTablero == null)
                     {
@@ -1154,8 +1167,16 @@ public class Ejercito {
     	FileReader archivo = null;
     	try {
     		archivo = new FileReader(ruta);
+    		VectorDinamico<ReservaCopias> reservaDefecto = new VectorDinamico<>();
+    		ReservaCopias reservaCopia;
+    		// Plantilla de la reservaGlobal del catalogo
+    		for (int i = 0; i < catalogo.obtenerCantidad(); i++)
+    		{
+    			reservaCopia = new ReservaCopias(catalogo.obtener(i));
+    			reservaDefecto.agregar(reservaCopia, i);
+    		}
     		
-        	Tienda tiendaDefecto = new Tienda(catalogo, rng);
+        	Tienda tiendaDefecto = new Tienda(catalogo, rng, reservaDefecto);
         	Banco bancoDefecto = new Banco(CAPACIDAD_MAXIMA_BANCO);
         	Tablero tableroDefecto = new Tablero(FILAS_TABLERO, COLUMNAS_TABLERO);
 

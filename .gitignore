@@ -42,3 +42,11 @@ build/
 
 ### Archivos ###
 *.csv
+
+### Compilados de Java (Fuera de Maven) ###
+*.class
+bin/
+out/
+
+### Archivos de guardado de partida (Runtime) ###
+partida_tft.txt

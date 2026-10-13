@@ -173,14 +173,17 @@ public class Campeon {
     	int valorTotal = this.estadisticasActuales.obtenerValor(estadistica); 
     	
     	// Por cada objeto que haya, sumar quienes modifiquen la estadistica pedida.
-    	for (byte i = 0; i < obtenerCantidadObjetos(); i++)
+    	for (int i = 0; i < obtenerCantidadObjetos(); i++)
     		valorTotal += this.objetos.obtener(i).obtenerBonificacion(estadistica); 
     	
     	// Si de casualidad un valor es negativo (o 0 en los casos else) se devuelve el mínimo que puede adquirir.
+    	
+
     	if (estadistica == Estadistica.MANA_MAXIMO || estadistica == Estadistica.MANA_POR_ATAQUE)
     		valorTotal = Math.max(0, valorTotal);
     	else
     		valorTotal = Math.max(1, valorTotal);
+    	
     	
     	return valorTotal;
     	
@@ -196,7 +199,6 @@ public class Campeon {
      *         (Un campeón puede llevar hasta 3 objetos).
      */
     public void equipar(Objeto objeto) {
-        // TODO: Completar.
     	if (objeto == null)
     		throw new IllegalArgumentException("ERROR: El objeto es nulo");
     	
@@ -261,7 +263,8 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
-    	this.estadisticasActuales.insertarValor(Estadistica.VIDA, this.estadisticasActuales.obtenerValor(Estadistica.VIDA));
+    	this.vidaEnCombate = this.obtenerEstadistica(Estadistica.VIDA);
+    	
     	this.manaEnCombate = 0;
     }
 

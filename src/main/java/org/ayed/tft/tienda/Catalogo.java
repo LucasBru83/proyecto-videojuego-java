@@ -143,26 +143,25 @@ public class Catalogo {
     		throw new PosicionInvalidaException("ERROR: La posicion esta fuera de rango");
     	
     	Campeon auxCampeon;
-    	int aux = 0;
+    	int idxEnRareza = 0;
     	int i = 0; // Indice real
     	boolean encontrado = false;
     	
-    	if (indice > 0)
-    	{
-    		while (!encontrado && i < this.catalogo.tamanio())
-        	{
-    			auxCampeon = this.catalogo.obtener(i);
-        		if (auxCampeon.obtenerRareza().equals(rareza) && aux < indice)
-        		{
-        			aux++;
-        			i++;
-        		}
-        		else if (auxCampeon.obtenerRareza().equals(rareza) && aux == indice)
-        			encontrado = true;
-        		else
-        			i++;
-        	}
-    	}
+
+    	while (!encontrado && i < this.catalogo.tamanio())
+        {
+    		auxCampeon = this.catalogo.obtener(i);
+        	if (auxCampeon.obtenerRareza().equals(rareza) && idxEnRareza < indice)
+        	{ // Encontrado un campeon con esa rareza PERO no con el indice pedido
+        		idxEnRareza++;
+        		i++;
+        	} // Caso encontrado con exito (misma rareza y mismo indiceEnRareza)
+        	else if (auxCampeon.obtenerRareza().equals(rareza) && idxEnRareza == indice)
+        		encontrado = true;
+        	else // Caso generico sin rareza igual
+        		i++;
+        }
+    	
     	
     	auxCampeon = this.catalogo.obtener(i);
     	

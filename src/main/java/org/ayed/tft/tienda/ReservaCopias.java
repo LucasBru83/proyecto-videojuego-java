@@ -15,7 +15,7 @@ import java.util.logging.*;
  */
 public class ReservaCopias {
 		private static final Logger logger = Logger.getLogger(ReservaCopias.class.getName());
-	
+
         private final Campeon campeon;
         private int copiasIniciales;
         private int copiasDisponibles;
@@ -69,13 +69,13 @@ public class ReservaCopias {
         public void sumarCopia() {
         	// if (this.copiasDisponibles >= this.copiasIniciales)
         		// throw new IllegalStateException("ERROR: Las copias disponibles no pueden superar la cantidad inicial");
-        	this.copiasDisponibles++;
         	
-        	if (this.copiasDisponibles > this.copiasIniciales)
+        	this.copiasDisponibles++;
+        	if (this.copiasDisponibles >= this.copiasIniciales)
         	{
-                logger.warning("[ADVERTENCIA] Las copias de " + this.campeon.obtenerNombre() + " superaron el límite inicial. Copias actuales: "
-                				+ this.copiasDisponibles + ", copiasIniciales: " + this.copiasIniciales);
+                logger.warning("[ADVERTENCIA] Las copias de " + this.campeon.obtenerNombre() + " Quieren superar el limite Copias Iniciales.");
             }
+            	
         }
         
         /**
