@@ -277,7 +277,6 @@ public class Ejercito {
         int columnaCampeonIgualTablero = -1;
         int indiceBanco = 0;
         int tamanioIndicesBanco = 0;
-        int totalCopiasUnaEstrella = 0;
         int i;
         
         boolean procesado = true;
@@ -288,7 +287,6 @@ public class Ejercito {
         Campeon campeonAConservar = null;
         Campeon campeonAEliminar = null;
         Campeon campeonAProcesar = null;
-        Campeon campeonAuxiliar = null;
         Campeon campeonComprado = this.tienda.comprar(oferta); // Obtiene una copia
         
 
@@ -797,6 +795,7 @@ public class Ejercito {
     	int copiasRestantes;
     	Campeon campeonBanco = null;
     	Campeon campeonTablero = null;
+    	Campeon campeonOferta = null;
     	Objeto objeto = null;
     	String listaObjetos;
     	String nombreCampeon;
@@ -888,14 +887,57 @@ public class Ejercito {
                 archivo.write(nombreCampeon + "," + copiasRestantes + "\n");
             }
             
+            // OFERTAS DE LA TIENDA
+            archivo.write("[OFERTAS_TIENDA]\n");
+
+            for (int i = 0; i < 5; i++)
+            {
+                campeonOferta = this.obtenerOferta(i);
+                
+                if (campeonOferta != null)
+                    archivo.write(campeonOferta.obtenerNombre() + "\n");
+                else 
+                    archivo.write("VACIO\n");
+            }
+            
             
     	} catch (IOException e) {
     		System.out.println("Error al escribir el archivo de guardado: " + e.getMessage());
     	}
     }
     
+    
+    
     /**
      * Procesa el archivo con Scanner por lectura línea por línea.
+     * <p>
+     * Ejemplo de como se veria el archivo:
+     * ORO:9
+	 *		NIVEL:1
+	 *		[BANCO]
+	 *		0,Blitzcrank,1,NINGUNO
+	 *		1,Veigar,2,NINGUNO
+	 *		[TABLERO]
+	 *		4,7,Veigar,1,NINGUNO
+	 *		[INVENTARIO]
+	 *		Espadón:DANIO:15
+	 *		Cinturón de Gigante:VIDA:150
+	 *		Vara Innecesariamente Larga:DANIO:20
+	 *		[RESERVA_TIENDA]
+	 *		Garen,81
+	 *		Nidalee,81
+	 *		Ahri,63
+	 *		Blitzcrank,62
+	 *		Veigar,32
+	 *		Draven,18
+	 *		Yasuo,9
+	 *		[OFERTAS_TIENDA]
+	 *		VACIO
+	 *		Nidalee
+	 *		VACIO
+	 *		VACIO
+	 *		VACIO
+	 *
      * 
      * @param archivo almacenamiento partida guardada
      * @param ejercito plantilla de Ejercito con valores base
@@ -923,8 +965,11 @@ public class Ejercito {
     	
     	Campeon plantillaCampeonBanco = null;
     	Campeon plantillaCampeonTablero = null;
+    	Campeon plantillaCampeonOferta = null;
+    	
     	Campeon campeonActualizadoBanco = null;
     	Campeon campeonActualizadoTablero = null;
+    	
     	
         String seccionActual = "";
         String linea = "";
@@ -948,6 +993,7 @@ public class Ejercito {
         int columnaTablero;
         int estrellasTablero;
         int indiceCampeonBanco;
+        int ofertasInsertadas = 0;
 
         int copiasRestantesReserva;
 
@@ -959,9 +1005,7 @@ public class Ejercito {
             {
             	// Estoy parado en la [SECCION]
             	if (linea.startsWith("[") && linea.endsWith("]"))
-            	{
                     seccionActual = linea;
-                }
             	
             	 // CLAVE: VALOR (ORO: 123)
             	else if (linea.startsWith("ORO:"))
@@ -1001,7 +1045,7 @@ public class Ejercito {
                     if (partesBanco.length > 3 && partesBanco[PARTE_OBJETOS_BANCO].compareTo("NINGUNO") != 0)
                     {
                     	// nombre:estadistica:valor|nombre1:estadistica1:valor1|...
-                        valoresObjetoBanco = partesBanco[PARTE_OBJETOS_BANCO].split("\\|");
+                        valoresObjetoBanco = partesBanco[PARTE_OBJETOS_BANCO].split("\\|"); // divide los objetos
                         for (int j = 0; j < valoresObjetoBanco.length; j++)
                         {
                         	
@@ -1021,12 +1065,8 @@ public class Ejercito {
                     // Posicion
                     filaTablero = Integer.parseInt(partesTablero[PARTE_FILA_TABLERO]);
                     columnaTablero = Integer.parseInt(partesTablero[PARTE_COLUMNA_TABLERO]);
-                    
-
-                    nombreCampeonTablero = partesTablero[PARTE_NOMBRE_TABLERO];
-                    
+                    nombreCampeonTablero = partesTablero[PARTE_NOMBRE_TABLERO];              
                     estrellasTablero = Integer.parseInt(partesTablero[PARTE_ESTRELLAS_TABLERO]);
-
 
                     plantillaCampeonTablero = catalogo.obtener(nombreCampeonTablero);
                     
@@ -1070,6 +1110,19 @@ public class Ejercito {
                     nombreCampeonReserva = partesReserva[PARTE_NOMBRES_RESERVA];
                     copiasRestantesReserva = Integer.parseInt(partesReserva[PARTE_COPIAS_RESERVA]);
                     ejercito.tienda.establecerCopiasRestantes(nombreCampeonReserva, copiasRestantesReserva);
+                }
+                else if (seccionActual.compareTo("[OFERTAS_TIENDA]") == 0)
+                {
+                	if (linea.compareTo("VACIO") == 0)
+                		ejercito.tienda.establecerOferta(ofertasInsertadas, null);
+                	else
+                	{
+
+                		plantillaCampeonOferta = catalogo.obtener(linea);
+                		
+                		ejercito.tienda.establecerOferta(ofertasInsertadas, new Campeon(plantillaCampeonOferta));
+                	}
+                	ofertasInsertadas++;
                 }
             }
         }
@@ -1125,4 +1178,27 @@ public class Ejercito {
             throw new ArchivoNoExistenteException("ERROR: Fallo al leer el archivo: " + ruta);
         }
     }
+
+    /**
+     * 
+     * @return tienda.obtenerCantidadOfertas campeones ofertados
+     */
+	public int obtenerCantidadOfertas() {
+		return this.tienda.obtenerCantidadOfertas();
+	}
+
+	/**
+	 * 
+	 * @param i indice de la oferta
+	 * @return el campeon en esa oferta o null si esta vacia
+	 */
+	public Campeon obtenerOferta(int i) {
+		Campeon campeon = null;
+		if (0 < i || i < 5)
+			campeon = this.tienda.obtenerOferta(i);
+		
+		return campeon;
+	}
+	
+	
 }

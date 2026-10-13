@@ -2,6 +2,7 @@ package org.ayed;
 
 import java.util.Scanner;
 
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.*;
 import org.ayed.tft.ejercito.*;
@@ -89,10 +90,17 @@ public class Main {
         Catalogo catalogo = inicializarCatalogo();
         RNG rng = new RNGConSemilla(12345L);
         // RNGconSemilla(System.currentTimeMillis()) semilla dinamica (hora actual del sistema en milisegundos)
-        Tienda tienda = new Tienda(catalogo, rng);
+        
         Banco banco = new Banco(9);
         Tablero tablero = new Tablero(8, 8);
-        Ejercito ejercito = new Ejercito(tienda, banco, tablero);
+        VectorDinamico<ReservaCopias> reservaGlobal = new VectorDinamico<>();
+        
+        // Llenar la reserva con el catalogo
+        for (int i = 0; i < catalogo.obtenerCantidad() ; i++)
+        	reservaGlobal.agregar(new ReservaCopias(catalogo.obtener(i)));
+        
+        Ejercito ejercito = new Ejercito(new Tienda(catalogo, rng, reservaGlobal), banco, tablero);
+        
 
         prepararEjercitoInicial(ejercito);
 
@@ -103,7 +111,7 @@ public class Main {
             if (opcion == 7)
             	salir = true;
             else
-            	ejercito = procesarOpcionPrincipal(opcion, ejercito, tienda, catalogo, rng);
+            	ejercito = procesarOpcionPrincipal(opcion, ejercito, catalogo, rng);
         }
 
         System.out.println("\n¡Gracias por jugar! Finalizando simulación...");
@@ -112,18 +120,33 @@ public class Main {
     // -------------------------------------------------------------------------
     // MÉTODOS DE LECTURA E INICIALIZACIÓN
     // -------------------------------------------------------------------------
+    
+    /**
+     * Espera la lectura de un numero por stdin (teclado)
+     * y convierte ese string en un entero.
+     * 
+     * @param mensaje mensaje a mostrarle al usuario para indicarle que ingrese un numero
+     * @return el numero ingresado por el usuario o -1 si no es un numero (o es negativo)
+     */
     private static int leerEntero(String mensaje) {
         int numero = -1;
         System.out.print(mensaje);
         String entrada = SCANNER.nextLine().trim();
         try {
             numero = Integer.parseInt(entrada);
+            if (numero < 0)
+            	numero = -1;
         } catch (NumberFormatException e) {
             numero = -1;
         }
         return numero;
     }
 
+    /**
+     * crear y hardcodear el catálogo con campeones genéricos
+     * 
+     * @return catalogo inciado
+     */
     private static Catalogo inicializarCatalogo() {
         Catalogo catalogo = new Catalogo();
 
@@ -138,7 +161,13 @@ public class Main {
         return catalogo;
     }
 
+    /**
+     * Hardcodeo de objetos
+     * 
+     * @param ejercito ejercito (datos) del jugador
+     */
     private static void prepararEjercitoInicial(Ejercito ejercito) {
+    	
         ejercito.agregarOro(25);
         ejercito.agregarObjeto(new Componente("Espadón", Estadistica.DANIO, 15));
         ejercito.agregarObjeto(new Componente("Cinturón de Gigante", Estadistica.VIDA, 150));
@@ -148,6 +177,10 @@ public class Main {
     // -------------------------------------------------------------------------
     // MÉTODOS DE IMPRESIÓN (RESPONSABILIDAD ÚNICA)
     // -------------------------------------------------------------------------
+    
+    /**
+     * Imprime el menú principal
+     */
     private static void mostrarMenuPrincipal() {
         System.out.println("\n====================================================");
         System.out.println("                MENÚ PRINCIPAL TFT                 ");
@@ -161,30 +194,69 @@ public class Main {
         System.out.println("7. Salir");
     }
     
-    private static void mostrarCampeon(Campeon camp) {
-        System.out.println("Nombre: " + camp.obtenerNombre() + 
-                " | ★" + camp.obtenerEstrellas() + 
-                " | Vida: " + camp.obtenerVidaActual() + 
-                " | Daño: " + camp.obtenerEstadistica(Estadistica.DANIO) +
-                " | Rango: " + camp.obtenerEstadistica(Estadistica.RANGO) + 
-                " | Cadencia: " + camp.obtenerEstadistica(Estadistica.CADENCIA) +
-                " | Mana por ataque: " + camp.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE));
+    /**
+     * Muestra la información de un campeón en este formato:
+     * 
+     * Nombre: Blitzcrank | ★1 | Vida: 800 | Daño: 70 | Rango: 1 | Cadencia: 1 | Mana por ataque: 20
+     * Objetos: Slot 0: Espadón| 
+     * 
+     * @param campeon campeon a mostrar
+     */
+    private static void mostrarCampeon(Campeon campeon) {
+        System.out.println("    Nombre: " + campeon.obtenerNombre() +
+        		" | Rareza: " + campeon.obtenerRareza() + 
+                " | ★" + campeon.obtenerEstrellas() + 
+                " | Vida: " + campeon.obtenerVidaActual() + 
+                " | Daño: " + campeon.obtenerEstadistica(Estadistica.DANIO) +
+                " | Rango: " + campeon.obtenerEstadistica(Estadistica.RANGO) + 
+                " | Cadencia: " + campeon.obtenerEstadistica(Estadistica.CADENCIA) +
+                " | Mana por ataque: " + campeon.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE));
         
-        System.out.print("Objetos: ");
-        if (camp.obtenerCantidadObjetos() > 0)
-        	for (int i = 0; i < camp.obtenerCantidadObjetos(); i++)
-        		System.out.print("Slot " + i + ": " + camp.obtenerObjeto(i).obtenerNombre() + "| ");
+        System.out.print("    Objetos: ");
+        if (campeon.obtenerCantidadObjetos() > 0)
+        	for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++)
+        		System.out.println("      Slot " + i + ": " + campeon.obtenerObjeto(i).obtenerNombre() + "| ");
         else
         	System.out.println("Sin objetos colocados");
      	
     }
 
+    /**
+     * Imprimir el "header" de la información del jugador
+     * <p>
+     * 	Imprime el oro y el nivel actual.
+     * 
+     * @param ejercito ejercito del jugador
+     */
     private static void imprimirEstadoJugador(Ejercito ejercito) {
         System.out.println("\n--- ESTADO GENERAL DEL EJÉRCITO ---");
         System.out.println("💰 Oro actual: " + ejercito.obtenerOro());
         System.out.println("⭐ Nivel actual: " + ejercito.obtenerNivel() + " (Límite de despliegue: " + ejercito.obtenerNivel() + " campeones)");
     }
 
+    /**
+     * 
+     * Imprime todos los campeones que hay en el banco
+     * 	Ejemplo:
+     * 📦 BANCO (Capacidad 9):
+	 *	  Slot 0: [Vacío]
+	 *	  Slot 1: [Vacío]
+	 *	  Slot 2: 
+	 *	    Nombre: Garen | ★1 | Vida: 650 | Daño: 60 | Rango: 1 | Cadencia: 1 | Mana por ataque: 10
+	 *	    Objetos:     Sin objetos colocados
+	 *	  Slot 3: 
+	 *	    Nombre: Veigar | ★1 | Vida: 500 | Daño: 40 | Rango: 4 | Cadencia: 1 | Mana por ataque: 10
+	 *	    Objetos:     Sin objetos colocados
+	 *	  Slot 4: 
+	 *	    Nombre: Veigar | ★1 | Vida: 500 | Daño: 40 | Rango: 4 | Cadencia: 1 | Mana por ataque: 10
+	 *	    Objetos:     Sin objetos colocados
+	 *	  Slot 5: [Vacío]
+	 *	  Slot 6: [Vacío]
+	 *	  Slot 7: [Vacío]
+	 *	  Slot 8: [Vacío]
+     * 
+     * @param ejercito ejercito del jugador
+     */
     private static void imprimirBanco(Ejercito ejercito) {
         System.out.println("\n📦 BANCO (Capacidad " + ejercito.obtenerCapacidadDelBanco() + "):");
         for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
@@ -199,32 +271,64 @@ public class Main {
         }
     }
 
+    /**
+     * Imprime el tablero del jugador
+     * <p>
+     * 	(Su ejercito desplegado en ese momento de la partida en el tablero)
+     * 
+     * 
+     * @param ejercito ejercito del jugador
+     */
     private static void imprimirTablero(Ejercito ejercito) {
         System.out.println("\n⚔️ TABLERO (Grilla 8x8 - Mitad del Jugador: Filas 4 a 7):");
         int desplegados = 0;
-        for (int f = 0; f < ejercito.obtenerFilasDelTablero(); f++) {
-            for (int c = 0; c < ejercito.obtenerColumnasDelTablero(); c++) {
-                Campeon camp = ejercito.obtenerDelTablero(f, c);
-                if (camp != null) {
+        int campeonesTablero = ejercito.obtenerCantidadCampeonesTablero();
+        Campeon campeon;
+        
+        int i = 0, j = 0;
+        while (i < ejercito.obtenerFilasDelTablero() && desplegados < campeonesTablero)
+        {
+        	j = 0;
+        	while (j < ejercito.obtenerColumnasDelTablero() && desplegados < campeonesTablero)
+        	{
+        		campeon = ejercito.obtenerDelTablero(i, j);
+        		if (campeon != null)
+        		{
                     desplegados++;
-                    System.out.println("  Posición (" + f + ", " + c + "): ");
-                    mostrarCampeon(camp);
-                }
-            }
+                    System.out.println("  Posición (" + i + ", " + j + "): ");
+                    mostrarCampeon(campeon);
+        		}
+        		j++;
+        	}
+        	i++;
         }
-        if (desplegados == 0) {
+        
+        if (desplegados == 0)
             System.out.println("  [Sin campeones desplegados]");
-        }
+        
     }
-
+    
+    
+    /**
+     * Imprime una lista de los objetos en el inventario
+     * 
+     * @param ejercito ejercito del jugador, ejercito.obtenerCantidadObjetos() > 0
+     */
     private static void imprimirInventario(Ejercito ejercito) {
         System.out.println("\n🎒 INVENTARIO DE OBJETOS (" + ejercito.obtenerCantidadObjetos() + " objetos):");
-        for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++) {
-            Objeto obj = ejercito.obtenerObjeto(i);
-            System.out.println("  Slot " + i + ": " + obj.obtenerNombre());
+        Objeto objeto;
+        for (int i = 0; i < ejercito.obtenerCantidadObjetos(); i++)
+        {
+        	objeto = ejercito.obtenerObjeto(i);
+            System.out.println("  Slot " + i + ": " + objeto.obtenerNombre());
         }
     }
 
+    /**
+     * main de la opción 1 - Mostrar estado general
+     * 
+     * @param ejercito ejercito del jugador
+     */
     private static void mostrarEstadoGeneral(Ejercito ejercito) {
         imprimirEstadoJugador(ejercito);
         imprimirBanco(ejercito);
@@ -232,13 +336,21 @@ public class Main {
         imprimirInventario(ejercito);
     }
 
-    private static void mostrarOfertasTienda(Ejercito ejercito, Tienda tienda) {
+    /**
+     * Mostrar las ofertas actuales de la tienda y el oro disponible del jugador
+     * 
+     * @param ejercito ejercito del jugador
+     * @param tienda tienda de la partida
+     */
+    private static void mostrarOfertasTienda(Ejercito ejercito) {
         System.out.println("\n--- TIENDA DE CAMPEONES ---");
         System.out.println("💰 Oro disponible: " + ejercito.obtenerOro());
         System.out.println("\nOFERTAS ACTUALES:");
-
-        for (int i = 0; i < tienda.obtenerCantidadOfertas(); i++) {
-            Campeon oferta = tienda.obtenerOferta(i);
+        Campeon oferta;
+        
+        for (int i = 0; i < ejercito.obtenerCantidadOfertas(); i++)
+        {
+            oferta = ejercito.obtenerOferta(i);
             if (oferta != null)
             {
                 int copiasRestantes = ejercito.obtenerCopiasEnReserva(oferta.obtenerNombre());
@@ -251,30 +363,59 @@ public class Main {
         }
     }
 
+    
     // -------------------------------------------------------------------------
     // ACCIONES DE LA TIENDA
     // -------------------------------------------------------------------------
+    
+    /**
+     * sub-menu para atrapar la compra efectuada (ingreso de indice)
+     * 
+     * <p>
+     * 	Solo efectua la compra si el usuario ingresa un numero dentro del rango. Despues, si hay
+     * 	o no un campeón dentro depende de ejercito.comprar()
+     * 
+     * @param ejercito ejercito del jugador
+     */
     private static void ejecutarCompraTienda(Ejercito ejercito) {
         int indice = leerEntero("Ingrese el índice de la oferta a comprar (0-4): ");
         if (indice >= 0 && indice < 5)
         {
             ejercito.comprar(indice);
-            System.out.println("✅ Intento de compra procesado.");
+            System.out.println("✅ Intento de compra procesado...");
         } else 
-            System.out.println("❌ Índice fuera de rango.");
+            System.out.println("❌ Índice fuera de rango...");
         
     }
 
+    
+    /**
+     * Ejecutar refrescar la tienda (ejercito.refrescarTienda()
+     * 
+     * @param ejercito ejercito.obtenerOro > 2
+     */
     private static void ejecutarRefrescoTienda(Ejercito ejercito) {
-        ejercito.refrescarTienda();
-        System.out.println("✅ Tienda refrescada correctamente.");
+    	if (ejercito.obtenerOro() > 1)
+    	{
+    		ejercito.refrescarTienda();
+    		System.out.println("✅ Tienda refrescada correctamente.");
+    	}
+    	else
+    		System.out.println("❌ oro insuficiente");
+        
     }
 
-    private static void menuTienda(Ejercito ejercito, Tienda tienda) {
+    /**
+     * Bucle main menu de la opción 2 (2. Tienda)
+     * 
+     * @param ejercito ejercito del jugador
+     * @param tienda tienda de la partida
+     */
+    private static void menuTienda(Ejercito ejercito) {
         boolean volver = false;
         while (!volver)
         {
-            mostrarOfertasTienda(ejercito, tienda);
+            mostrarOfertasTienda(ejercito);
             System.out.println("\nOPCIONES DE TIENDA:");
             System.out.println("1. Comprar Oferta");
             System.out.println("2. Refrescar Tienda (Cuesta $2)");
@@ -498,13 +639,13 @@ public class Main {
     // -------------------------------------------------------------------------
     // DESPACHO DEL MENÚ PRINCIPAL
     // -------------------------------------------------------------------------
-    private static Ejercito procesarOpcionPrincipal(int opcion, Ejercito ejercito, Tienda tienda, Catalogo catalogo, RNG rng) {
+    private static Ejercito procesarOpcionPrincipal(int opcion, Ejercito ejercito, Catalogo catalogo, RNG rng) {
     	Ejercito ejercitoActualizado = ejercito;
         try {
             if (opcion == 1)
                 mostrarEstadoGeneral(ejercito);
             else if (opcion == 2)
-                menuTienda(ejercito, tienda);
+                menuTienda(ejercito);
             else if (opcion == 3)
                 menuBancoYTablero(ejercito);
             else if (opcion == 4)

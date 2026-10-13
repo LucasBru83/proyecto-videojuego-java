@@ -30,7 +30,7 @@ public class Tienda {
 	private RNG rng;
 	
     /**
-     * Constructor de Tienda.
+     * Constructor de Tienda con reserva Global.
      * <p>
      * La reserva arranca con tantas copias de cada campeón del catálogo como
      * indique su rareza, y la tienda queda refrescada.
@@ -41,19 +41,14 @@ public class Tienda {
      *                 No puede ser nula.
      * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
      */
-    public Tienda(Catalogo catalogo, RNG rng) {
+    public Tienda(Catalogo catalogo, RNG rng, VectorDinamico<ReservaCopias> reservaGlobal) {
         if (catalogo == null || rng == null)
         	throw new IllegalArgumentException("ERROR: Catalogo y/o rng son nulos");
         
         this.tienda = new VectorEstatico<>(CAPACIDAD_FIJA);
-        this.reservaCopias = new VectorDinamico<>();
+        this.reservaCopias = reservaGlobal;
         this.catalogo = catalogo;
         this.rng = rng;
-        
-        
-        // Llenar la reserva con el catalogo
-        for (int i = 0; i < this.catalogo.obtenerCantidad() ; i++)
-        	this.reservaCopias.agregar(new ReservaCopias(catalogo.obtener(i)));
         	
         refrescar();
         
@@ -183,13 +178,17 @@ public class Tienda {
      * Generar un vector Dinámico de rarezas disponibles 
      * <p>
      * 	En el vector Dinámico rarezas disponibles no puede haber rarezas repetidas.
+     *  La condicion para que las rarezas se acumulen en el vectorDinamico es que tenga
+     *  al menos una copia disponible en la reserva global.
      * 
+     * @return rarezasDisponibles vector de rarezas Disponibles
      */
     private VectorDinamico<Rareza> obtenerRarezasDisponibles() {
     	VectorDinamico<Rareza> rarezasDisponibles = new VectorDinamico<>();
     	ReservaCopias reservaAux;
     	Rareza rarezaAux;
     	int copiasActuales = 0;
+    	int copiasYaOfertadas = 0;
     	int i = 0;
     	
     	
@@ -197,12 +196,13 @@ public class Tienda {
     	{
     		// Datos de la reservaCopias(i)
     		reservaAux =  this.reservaCopias.obtener(i);
-    		copiasActuales = reservaAux.obtenerCopias();
-    		rarezaAux = reservaAux.obtenerCampeon().obtenerRareza();
+    		copiasYaOfertadas = contarEnTienda(reservaAux.obtenerCampeon()); // Devuelve las copas ya ofertadas
+    		copiasActuales = reservaAux.obtenerCopias() - copiasYaOfertadas;
+    		rarezaAux = reservaAux.obtenerCampeon().obtenerRareza(); // Rareza sorteada entre las rarezas con copias actualizadas.
     		
     		// Se agrega la rareza si tiene copias y ademas no esta ya en el vector.
     		if (copiasActuales > 0 && !buscarElemento(rarezaAux, rarezasDisponibles))
-    			rarezasDisponibles.agregar(reservaAux.obtenerCampeon().obtenerRareza());
+    			rarezasDisponibles.agregar(reservaAux.obtenerCampeon().obtenerRareza()); // Busqueda secuencial! (O(N))
     		
     		i++;
     	}
@@ -374,7 +374,6 @@ public class Tienda {
      * @throws OfertaVaciaException      si la oferta está vacía.
      */
     public Campeon comprar(int indice) {
-        // TODO: Completar.
     	
     	if (0 > indice || this.obtenerCantidadOfertas() <= indice)
     		throw new PosicionInvalidaException("ERROR: Posicion invalida");
@@ -445,7 +444,6 @@ public class Tienda {
      * @throws CampeonNoEncontradoException si no hay un campeón con ese nombre en el catálogo.
      */
     public int obtenerCopiasDisponibles(String nombre) {
-        // TODO: Completar.
     	
     	if (nombre == null)
     		throw new IllegalArgumentException("ERROR: El nombre no puede ser nulo");
@@ -515,6 +513,22 @@ public class Tienda {
 
         reserva.insertarCopias(cantidadNuevaCopias);
       
+    }
+    
+    /**
+     * Asignar un campeon campeon en en indice indice de la tienda
+     * 
+     * @param indice indice de la tienda a agregar el campeon (guardado)
+     * @param campeon a insertar
+     */
+    public void establecerOferta(int indice, Campeon campeon) {
+    	if (0 <= indice || indice < 5)
+    		this.tienda.asignar(indice, campeon);
+    		
+    }
+    
+    public Catalogo obtenerCatalogo() {
+    	return this.catalogo;
     }
     
 }

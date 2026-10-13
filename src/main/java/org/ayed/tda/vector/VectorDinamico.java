@@ -289,7 +289,7 @@ public class VectorDinamico<T> {
      */
     public boolean vacio() {
     	boolean resultado = false;
-        if (capacidad == CAPACIDAD_INICIAL || datos.length == 0)
+        if (cantidadElementos == CAPACIDAD_INICIAL)
         	resultado = true;
         
         return resultado;

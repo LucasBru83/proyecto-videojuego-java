@@ -219,11 +219,11 @@ public class Matriz<T> {
      * @param fila fila a recorrer
      * @return Devuelve false si la fila contiene todos sus espacios null.
      * 
-     * @throws IllegalArgumentException si fila > filas() - 1
+     * @throws IndiceNoValidoException si 0 > fila > filas() - 1
      */
     public boolean filaVacia(int fila) {
-    	if (fila >= this.filas())
-    		throw new IllegalArgumentException("ERROR: fila fuera de rango");
+    	if (0 > fila || fila >= this.filas())
+    		throw new IndiceNoValidoException("ERROR: fila fuera de rango");
     	
     	boolean elementoEncontrado = false;
     	int i = 0;
