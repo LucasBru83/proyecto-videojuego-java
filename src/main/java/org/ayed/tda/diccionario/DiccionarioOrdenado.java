@@ -35,9 +35,34 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el comparador es nulo.
      */
     public DiccionarioOrdenado(Comparador<C> comparador) {
-        // TODO: Completar.
+        if (comparador == null)
+        	throw new ExcepcionDiccionario("ERROR: Comparador nulo al construir un DiccionarioOrdenado");
+        
+        raiz = null;
+        this.comparador = comparador;
+        this.cantidadDatos = 0;
     }
 
+    /**
+     * Clonar recursivamente un subarbol mediante un recorrido pre orden (raiz, hijo izq, hijo der)
+     * 
+     * @param raiz raiz del subarbol a copiar
+     * @param padre padre de las sub-raiz de los subarboles (el primero viene null, ya que la raiz principal no tiene padre nunca)
+     * @return la nueva raiz copiada
+     */
+    private Nodo<C, V> clonarSubarbol(Nodo<C, V> raiz, Nodo<C, V> padre) {
+        if (raiz == null)
+            return null;
+        
+        Nodo<C, V> copiaRaiz = new Nodo<>(raiz.clave, raiz.valor, padre);
+
+        // RID (preorden)
+        copiaRaiz.hijoIzquierdo = clonarSubarbol(raiz.hijoIzquierdo, copiaRaiz);
+        copiaRaiz.hijoDerecho = clonarSubarbol(raiz.hijoDerecho, copiaRaiz);
+
+        return copiaRaiz;
+    }
+    
     /**
      * Constructor de copia de DiccionarioOrdenado.
      * <p>
@@ -48,7 +73,11 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public DiccionarioOrdenado(DiccionarioOrdenado<C, V> diccionarioOrdenado) {
-        // TODO: Completar.
+        if (diccionarioOrdenado == null)
+        	throw new ExcepcionDiccionario("ERROR: Constructor copia obtuvo diccionarioOrdenado nulo");
+        this.comparador = diccionarioOrdenado.comparador;
+        this.cantidadDatos = diccionarioOrdenado.cantidadDatos;
+        this.raiz = clonarSubarbol(diccionarioOrdenado.raiz, null);
     }
 
     /**
@@ -58,8 +87,25 @@ public class DiccionarioOrdenado<C, V> {
      * @return el sucesor inmediato.
      */
     private Nodo<C, V> obtenerSucesorInmediato(Nodo<C, V> nodo) {
-        // TODO: Completar.
-        return new Nodo<>((C) new Object(), (V) new Object());
+    	
+    	Nodo<C, V> nodoAux;
+    	if (nodo.hijoDerecho != null)
+    	{
+    		// Buscamos el inmediato superior
+    		nodoAux = nodo.hijoDerecho;
+    		while (nodoAux.hijoIzquierdo != null)
+    			nodoAux = nodoAux.hijoIzquierdo;
+    		
+    	} else if (nodo.hijoIzquierdo != null)
+    	{
+    		// Buscamos el inmediato inferior
+    		nodoAux = nodo.hijoIzquierdo;
+    		while (nodoAux.hijoDerecho != null)
+    			nodoAux = nodoAux.hijoDerecho;
+    	} else
+    		nodoAux = nodo;
+    	
+        return nodoAux;
     }
 
     /**
@@ -74,7 +120,54 @@ public class DiccionarioOrdenado<C, V> {
      */
     public V agregar(C clave, V valor) {
         // TODO: Completar.
-        return (V) new Object();
+    	Nodo<C, V> nuevoNodo = new Nodo<>(clave, valor, null);
+    	Nodo<C, V> nodoAux = raiz;
+    	V valorAux = null;
+    	int comparacion;
+    	boolean terminado = false;
+    	// Primer caso
+    	if (raiz == null)
+	    	raiz = nuevoNodo;
+    	else
+    	{
+    		comparacion = this.comparador.comparar(clave, nodoAux.clave);
+    		while (comparacion != 0 && !terminado)
+    		{
+    			if (comparacion == -1 && nodoAux.hijoIzquierdo == null)
+    			{
+    				// No tiene hijo izquierdo y la clave es menor al mismo = insercion.
+    				nodoAux.hijoIzquierdo = nuevoNodo;
+    				nuevoNodo.padre = nodoAux;
+    				terminado = true;
+    				this.cantidadDatos++;
+    			}
+    			else if (comparacion == 1 && nodoAux.hijoDerecho == null)
+    			{
+    				nodoAux.hijoDerecho = nuevoNodo;
+    				nuevoNodo.padre = nodoAux;
+    				terminado = true;
+    				this.cantidadDatos++;
+    			}
+    			else if (comparacion == -1 && nodoAux.hijoIzquierdo != null)
+    			{
+    				nodoAux = nodoAux.hijoIzquierdo;
+    				comparacion = this.comparador.comparar(clave, nodoAux.clave);
+    			}
+    			else if (comparacion == 1 && nodoAux.hijoDerecho != null)
+    			{
+    				nodoAux = nodoAux.hijoDerecho;
+    				comparacion = this.comparador.comparar(clave, nodoAux.clave);
+    			}
+    			
+    		}
+    		
+    		if (comparacion == 0)
+    		{
+    			valorAux = nodoAux.valor;
+    			nodoAux.valor = valor;
+    		}
+    	}
+        return valorAux;
     }
 
     /**
@@ -84,6 +177,8 @@ public class DiccionarioOrdenado<C, V> {
      * <p>
      * NOTA: Para eliminar nodos interiores, se utiliza
      * el sucesor inmediato.
+     * Alternar bajas entre inferior y superior para que el árbol no quede desbalanceado.
+
      *
      * @param clave Clave a eliminar.
      * @return el valor eliminado. Si no se eliminó

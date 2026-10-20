@@ -104,7 +104,7 @@ public class Estadisticas {
     	switch (estadistica)
         {
         	case VIDA:
-        		this.vida = Math.max(1, this.vida + cantidad);
+        		this.vida = Math.max(0, this.vida + cantidad);
         		break;
         	case DANIO:
         		this.danio = Math.max(1,this.danio + cantidad);
@@ -142,7 +142,7 @@ public class Estadisticas {
     	switch (estadistica)
         {
         	case VIDA:
-        		this.vida = Math.max(1, this.vida - cantidad);
+        		this.vida = Math.max(0, this.vida - cantidad);
         		break;
         	case DANIO:
         		this.danio = Math.max(1,this.danio - cantidad);
@@ -183,7 +183,7 @@ public class Estadisticas {
     	switch (estadistica)
         {
         	case VIDA:
-        		this.vida = Math.max(1, cantidad);
+        		this.vida = Math.max(0, cantidad);
         		break;
         	case DANIO:
         		this.danio = Math.max(1, cantidad);

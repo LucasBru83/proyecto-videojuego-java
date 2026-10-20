@@ -32,18 +32,10 @@ public class Cola<T> {
     		this.primero = null;
     		this.ultimo = null;
     		this.cantidadDatos = CANTIDAD_INICIAL;
-    	} else if (cola.tamanio() == 1) {
+    	} else {
     		this.primero = cola.primero;
     		this.ultimo = cola.ultimo;
     		this.cantidadDatos = cola.tamanio();
-    	} else {
-    		// la cola tiene elementos: 
-    		this.cantidadDatos = cola.tamanio();
-    		for (int i = 0; i < this.cantidadDatos; i++)
-    		{
-    			// Preguntar al chat, pero creo que no deberia hacer un for porque ya primero referencia
-    			// a siguiente y asi hasta el final de la cola donde van ingresando
-    		}
     	}
     }
 
@@ -54,9 +46,16 @@ public class Cola<T> {
      */
     public void agregar(T dato) {
     	Nodo<T> nuevoNodo = new Nodo<>(dato);
+    	if (this.vacio())
+    	{
+    		this.primero = nuevoNodo;
+    		this.ultimo = this.primero;
+    	}
+    	else
+    		this.ultimo.siguiente = nuevoNodo; // Conecto el nuevo nodo con el "ultimo" que pasa a ser anteultimo.
     	
-    	nuevoNodo.siguiente = this.ultimo; // Conecto el nuevo nodo con el "ultimo" que pasa a ser anteultimo.
     	this.ultimo = nuevoNodo;
+    	this.cantidadDatos++;
     }
 
     /**
@@ -68,8 +67,16 @@ public class Cola<T> {
     public T eliminar() {
     	if (this.vacio())
     		throw new ExcepcionLista("ERROR: Cola vacia al querer eliminar elemento");
+    	T datoAux;
     	
-        return (T) new Object();
+    	datoAux = this.primero.dato;
+    	primero = primero.siguiente; // Verificar si es anterior o siguiente
+    	
+    	if (this.primero == null)
+    		this.ultimo = null;
+    	this.cantidadDatos--;
+    	
+        return datoAux;
     }
 
     /**
@@ -79,8 +86,10 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola está vacía.
      */
     public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+    	if (this.vacio())
+    		throw new ExcepcionLista("ERROR: Cola vacia al querer consultar elemento");
+
+        return this.primero.dato;
     }
 
     /**
@@ -89,8 +98,7 @@ public class Cola<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -99,7 +107,6 @@ public class Cola<T> {
      * @return true si la cola está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return (this.cantidadDatos == 0);
     }
 }

@@ -3,15 +3,17 @@ package org.ayed.tda.lista;
 import org.ayed.tda.iterador.Iterador;
 
 public class Lista<T> {
-    Nodo<T> primero;
-    Nodo<T> ultimo;
-    int cantidadDatos;
+    private Nodo<T> primero;
+    private Nodo<T> ultimo;
+    private int cantidadDatos;
 
     /**
      * Constructor de Lista.
      */
     public Lista() {
-        // TODO: Completar.
+        this.primero = null;
+        this.ultimo = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -22,7 +24,11 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista es nula.
      */
     public Lista(Lista<T> lista) {
-        // TODO: Completar.
+    	if (lista == null)
+    		throw new ExcepcionLista("ERROR: Lista nula no puede copiarse");
+        this.primero = lista.primero;
+        this.ultimo = lista.ultimo;
+        this.cantidadDatos = lista.cantidadDatos;
     }
 
     /**
@@ -31,7 +37,24 @@ public class Lista<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+    	Nodo<T> nuevoNodo = new Nodo<>(dato);
+
+    	if (this.primero == null)
+    	{
+    		// Caso lista vacia
+    		this.primero = nuevoNodo;
+
+    		
+    	} else
+    	{
+    		// Caso lista ya con tamanio > 0
+        	nuevoNodo.anterior = this.ultimo;
+        	this.ultimo.siguiente = nuevoNodo;
+    	}
+    	
+
+    	this.ultimo = nuevoNodo;
+    	this.cantidadDatos++;
     }
 
     /**
@@ -53,7 +76,75 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void agregar(T dato, int indice) {
-        // TODO: Completar.
+    	if (0 > indice || indice >= this.cantidadDatos)
+    		throw new ExcepcionLista("ERROR: Indice fuera de rango al Lista.agregar(dato, indice)");
+    	
+    	int mitad = this.cantidadDatos / 2;
+    	Nodo<T> nodoAuxiliar;
+    	Nodo<T> nuevoNodo = new Nodo<>(dato);
+
+    	if (this.cantidadDatos > 0)
+    	{
+	    	if (indice == this.cantidadDatos - 1)
+	    	{
+	    		// Caso ultimo
+	    		this.ultimo.siguiente = nuevoNodo;
+	    		nuevoNodo.anterior = this.ultimo;
+	        	this.ultimo = nuevoNodo;
+	
+	    	}
+	    	else if (indice == 0) // Caso primero
+	    	{
+	    		this.primero.anterior = nuevoNodo;
+	    		nuevoNodo.siguiente = this.primero;
+	        	this.primero = nuevoNodo;
+	    	}
+	    	else // caso generico
+	    	{
+	    		if (mitad <= indice) // indice superior o justo en la mitad.
+	    		{
+	    			nodoAuxiliar = this.ultimo;
+	    			for (int i = indice; i < cantidadDatos - 1; i ++)
+	    				nodoAuxiliar = nodoAuxiliar.anterior;
+	    			// Ahora nodoAuxiliar está parado en el nodo siguiente al espacio donde 
+	    			// insertar el nuevo
+	    			
+	    			
+	    			// PRIMERO enganchar el nodo anterior al nuevo para no perder la referencia
+	    			nodoAuxiliar.anterior.siguiente = nuevoNodo;
+	    			nuevoNodo.anterior = nodoAuxiliar.anterior;
+	    			
+	    			// Despues engancho el nuevo al auxiliar
+	    			nodoAuxiliar.anterior = nuevoNodo;
+	    			nuevoNodo.siguiente = nodoAuxiliar;
+	    			
+	    		} else
+	    		{
+	    			// Caso indice parte inferior
+	    			// En este caso partimos desde this.primero
+	    			
+	    			nodoAuxiliar = this.primero;
+	    			for (int i = 0; i < indice - 1; i ++)
+	    				nodoAuxiliar = nodoAuxiliar.anterior;
+	    			
+	    			// PRIMERO enganchar el anterior
+	    			nodoAuxiliar.siguiente.anterior = nuevoNodo;
+	    			nuevoNodo.siguiente = nodoAuxiliar.siguiente;
+	    			
+	    			// DESPUES enganchar el auxiliar
+	    			nodoAuxiliar.siguiente = nuevoNodo;
+	    			nuevoNodo.anterior = nodoAuxiliar;
+	    		}
+	    	}
+    	} else
+    	{
+    		// Caso lista vacia
+    		this.primero = nuevoNodo;
+    		this.ultimo = nuevoNodo;
+    	}
+    	
+    	this.cantidadDatos++;
+    	
     }
 
     /**
@@ -64,6 +155,10 @@ public class Lista<T> {
      */
     public T eliminar() {
         // TODO: Completar.
+    	
+    	T datoEliminado = this.ultimo.dato;
+    	this.ultimo.anterior.siguiente = null;
+    	this.ultimo = this.ultimo.anterior;
         return (T) new Object();
     }
 

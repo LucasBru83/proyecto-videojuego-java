@@ -8,7 +8,8 @@ public class Pila<T> {
      * Constructor de Pila.
      */
     public Pila() {
-        // TODO: Completar.
+        this.ultimo = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -19,7 +20,10 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila es nula.
      */
     public Pila(Pila<T> pila) {
-        // TODO: Completar.
+    	if (pila == null)
+    		throw new ExcepcionLista("ERROR: Pila nula no puede copiarse");
+        this.ultimo = pila.ultimo;
+        this.cantidadDatos = pila.cantidadDatos;
     }
 
     /**
@@ -28,7 +32,11 @@ public class Pila<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // TODO: Completar.
+    	
+    	Nodo<T> nuevo = new Nodo<>(dato);
+    	nuevo.siguiente = this.ultimo;
+    	this.ultimo = nuevo;
+    	this.cantidadDatos++;
     }
 
     /**
@@ -38,8 +46,12 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+    	if (this.vacio())
+    		throw new ExcepcionLista("ERROR: La pila esta vacia");
+    	T datoAux = this.ultimo.dato;
+    	this.ultimo = this.ultimo.siguiente;
+    	this.cantidadDatos--;
+        return datoAux;
     }
 
     /**
@@ -48,9 +60,11 @@ public class Pila<T> {
      * @return el siguiente dato de la pila.
      * @throws ExcepcionLista si la pila está vacía.
      */
-    public T siguiente() {
-        // TODO: Completar.
-        return (T) new Object();
+	public T siguiente() {
+    	if (this.vacio())
+    		throw new ExcepcionLista("ERROR: Pila vacia al consultar");
+    	
+        return this.ultimo.dato;
     }
 
     /**
@@ -59,8 +73,8 @@ public class Pila<T> {
      * @return el tamaño de la pila.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+    	
+        return this.cantidadDatos;
     }
 
     /**
@@ -69,7 +83,7 @@ public class Pila<T> {
      * @return true si la pila está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+
+        return (this.cantidadDatos <= 0);
     }
 }
