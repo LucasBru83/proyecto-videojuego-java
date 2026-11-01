@@ -184,6 +184,26 @@ public class Lista<T> {
         return (T) new Object();
     }
 
+    private T buscarDatoMitInferior(int indice)
+    {
+        Nodo<T> nodoIteracion = this.primero;
+
+        for (int i = 0; i < indice; i++)
+        	nodoIteracion = nodoIteracion.siguiente;
+        
+        return nodoIteracion.dato;
+    }
+    
+    private T buscarDatoMitSuperior(int indice)
+    {
+        Nodo<T> nodoIteracion = this.ultimo;
+
+        for (int i = this.cantidadDatos - 1; i > indice; i--)
+        	nodoIteracion = nodoIteracion.anterior;
+        
+        return nodoIteracion.dato;
+    }
+    
     /**
      * Obtiene el dato de la lista en el índice indicado.
      *
@@ -194,8 +214,23 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public T dato(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (0 > indice || indice >= this.cantidadDatos)
+        	throw new ExcepcionLista("ERROR: Indice incorrecto al obtener de la lista");
+
+        T dato = null;
+        
+        if ((this.cantidadDatos / 2) >= indice)
+        {
+        	// El indice se encuentra en la mitad inferior (o justo en la mitad)
+        	// Es decir, hago el bucle arrancando por this.primero
+        	dato = buscarDatoMitInferior(indice);
+        } else
+        {
+        	// Arranco por la mitad superior
+        	dato = buscarDatoMitSuperior(indice);
+        }
+        
+        return dato;
     }
 
     /**
@@ -217,8 +252,7 @@ public class Lista<T> {
      * @return el tamaño de la lista.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -227,8 +261,7 @@ public class Lista<T> {
      * @return true si la lista está vacía.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return (this.cantidadDatos == 0);
     }
 
     /**
