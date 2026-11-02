@@ -30,6 +30,50 @@ public class Lista<T> {
         this.ultimo = lista.ultimo;
         this.cantidadDatos = lista.cantidadDatos;
     }
+    
+    private Nodo<T> buscarMitadInferior(int indice)
+    {
+        Nodo<T> nodoIteracion = this.primero;
+
+        for (int i = 0; i < indice; i++)
+        	nodoIteracion = nodoIteracion.siguiente;
+        
+        return nodoIteracion;
+    }
+    
+    private Nodo<T> buscarMitadSuperior(int indice)
+    {
+        Nodo<T> nodoIteracion = this.ultimo;
+
+        for (int i = this.cantidadDatos - 1; i > indice; i--)
+        	nodoIteracion = nodoIteracion.anterior;
+        
+        return nodoIteracion;
+    }
+    
+    /**
+     * Método válido solo para el paquete
+     * <p>
+     * 	Obtener el nodo en el indice dado
+     * @param indice indice del nodo
+     * @return el nodo en ese indice
+     */
+    Nodo<T> obtenerNodo(int indice) {
+        if (0 > indice || indice > this.cantidadDatos)
+            throw new ExcepcionLista("ERROR: Indice fuera de rango al obtener nodo");
+
+        Nodo<T> nodoResultado = null;
+
+        if (indice < this.cantidadDatos)
+        {
+            if (indice <= this.cantidadDatos / 2)
+                nodoResultado = buscarMitadInferior(indice);
+            else
+                nodoResultado = buscarMitadSuperior(indice);
+        }
+
+        return nodoResultado;
+    }
 
     /**
      * Agrega un dato al final de la lista.
@@ -43,20 +87,29 @@ public class Lista<T> {
     	{
     		// Caso lista vacia
     		this.primero = nuevoNodo;
-
     		
+
     	} else
     	{
     		// Caso lista ya con tamanio > 0
         	nuevoNodo.anterior = this.ultimo;
         	this.ultimo.siguiente = nuevoNodo;
     	}
-    	
-
-    	this.ultimo = nuevoNodo;
+    	this.ultimo = nuevoNodo;	
     	this.cantidadDatos++;
     }
-
+    
+    private void insertarNodo(Nodo<T> nodoAuxiliar, Nodo<T> nuevoNodo)
+    {
+    	// PRIMERO enganchar el nodo anterior al nuevo para no perder la referencia
+		nodoAuxiliar.anterior.siguiente = nuevoNodo;
+		nuevoNodo.anterior = nodoAuxiliar.anterior;
+		
+		// Despues engancho el nuevo al auxiliar
+		nodoAuxiliar.anterior = nuevoNodo;
+		nuevoNodo.siguiente = nodoAuxiliar;
+    }
+    
     /**
      * Agrega un dato a la lista en el índice indicado.
      * <p>
@@ -76,7 +129,7 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void agregar(T dato, int indice) {
-    	if (0 > indice || indice >= this.cantidadDatos)
+    	if (0 > indice || indice > this.cantidadDatos)
     		throw new ExcepcionLista("ERROR: Indice fuera de rango al Lista.agregar(dato, indice)");
     	
     	int mitad = this.cantidadDatos / 2;
@@ -85,13 +138,11 @@ public class Lista<T> {
 
     	if (this.cantidadDatos > 0)
     	{
-	    	if (indice == this.cantidadDatos - 1)
+	    	if (indice == this.cantidadDatos) // Caso ultimo
 	    	{
-	    		// Caso ultimo
 	    		this.ultimo.siguiente = nuevoNodo;
 	    		nuevoNodo.anterior = this.ultimo;
 	        	this.ultimo = nuevoNodo;
-	
 	    	}
 	    	else if (indice == 0) // Caso primero
 	    	{
@@ -103,37 +154,17 @@ public class Lista<T> {
 	    	{
 	    		if (mitad <= indice) // indice superior o justo en la mitad.
 	    		{
-	    			nodoAuxiliar = this.ultimo;
-	    			for (int i = indice; i < cantidadDatos - 1; i ++)
-	    				nodoAuxiliar = nodoAuxiliar.anterior;
+	    			nodoAuxiliar = buscarMitadSuperior(indice);
 	    			// Ahora nodoAuxiliar está parado en el nodo siguiente al espacio donde 
 	    			// insertar el nuevo
-	    			
-	    			
-	    			// PRIMERO enganchar el nodo anterior al nuevo para no perder la referencia
-	    			nodoAuxiliar.anterior.siguiente = nuevoNodo;
-	    			nuevoNodo.anterior = nodoAuxiliar.anterior;
-	    			
-	    			// Despues engancho el nuevo al auxiliar
-	    			nodoAuxiliar.anterior = nuevoNodo;
-	    			nuevoNodo.siguiente = nodoAuxiliar;
+	    			this.insertarNodo(nodoAuxiliar, nuevoNodo);
 	    			
 	    		} else
 	    		{
 	    			// Caso indice parte inferior
 	    			// En este caso partimos desde this.primero
-	    			
-	    			nodoAuxiliar = this.primero;
-	    			for (int i = 0; i < indice - 1; i ++)
-	    				nodoAuxiliar = nodoAuxiliar.anterior;
-	    			
-	    			// PRIMERO enganchar el anterior
-	    			nodoAuxiliar.siguiente.anterior = nuevoNodo;
-	    			nuevoNodo.siguiente = nodoAuxiliar.siguiente;
-	    			
-	    			// DESPUES enganchar el auxiliar
-	    			nodoAuxiliar.siguiente = nuevoNodo;
-	    			nuevoNodo.anterior = nodoAuxiliar;
+	    			nodoAuxiliar = buscarMitadInferior(indice);
+	    			this.insertarNodo(nodoAuxiliar, nuevoNodo);
 	    		}
 	    	}
     	} else
@@ -154,12 +185,26 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista está vacía.
      */
     public T eliminar() {
-        // TODO: Completar.
+    	if (this.vacio())
+    		throw new ExcepcionLista("ERROR: lista vacia al eliminar");
+    	
     	
     	T datoEliminado = this.ultimo.dato;
-    	this.ultimo.anterior.siguiente = null;
-    	this.ultimo = this.ultimo.anterior;
-        return (T) new Object();
+    	
+    	if (this.cantidadDatos == 1)
+    	{
+    		this.primero = null;
+    		this.ultimo = null;
+    	}
+    	else
+    	{
+        	this.ultimo.anterior.siguiente = null; // corto la referencia de nodo.siguiente
+        	this.ultimo = this.ultimo.anterior; // corto la referencia de lista.ultimo
+
+    	}
+    	
+    	this.cantidadDatos--;
+        return datoEliminado;
     }
 
     /**
@@ -178,31 +223,50 @@ public class Lista<T> {
      *               No puede ser negativo.
      *               No puede ser mayor o igual que el tamaño de la lista.
      * @return el dato eliminado.
+     * @throws ExcepcionLista si el índice no es válido.
      */
     public T eliminar(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+    	if (0 > indice || indice >= this.cantidadDatos)
+        	throw new ExcepcionLista("ERROR: Indice incorrecto al obtener de la lista");
+    	
+    	Nodo<T> nodoEliminar = null;
+    	
+    	if (this.cantidadDatos == 1)
+    	{
+    		nodoEliminar = this.primero;
+    		this.primero = null;
+    		this.ultimo = null;
+    	}
+    	else if (0 == indice)
+    	{
+    		nodoEliminar = this.primero;
+    		this.primero = this.primero.siguiente;
+    		this.primero.anterior = null;
+    		
+    	} else if (indice == this.cantidadDatos - 1)
+    	{
+    		nodoEliminar = this.ultimo;
+    		this.ultimo = this.ultimo.anterior;
+    		this.ultimo.siguiente = null;
+    		
+    	} else
+    	{
+    		if (indice > this.cantidadDatos/2)
+        		nodoEliminar = buscarMitadSuperior(indice);
+        	else
+        		nodoEliminar = buscarMitadInferior(indice);
+        	
+        	if (nodoEliminar != null)
+        	{
+        		nodoEliminar.anterior.siguiente = nodoEliminar.siguiente;
+        		nodoEliminar.siguiente.anterior = nodoEliminar.anterior;
+        	}
+    	}
+    	this.cantidadDatos--;
+        return nodoEliminar.dato;
     }
 
-    private T buscarDatoMitInferior(int indice)
-    {
-        Nodo<T> nodoIteracion = this.primero;
 
-        for (int i = 0; i < indice; i++)
-        	nodoIteracion = nodoIteracion.siguiente;
-        
-        return nodoIteracion.dato;
-    }
-    
-    private T buscarDatoMitSuperior(int indice)
-    {
-        Nodo<T> nodoIteracion = this.ultimo;
-
-        for (int i = this.cantidadDatos - 1; i > indice; i--)
-        	nodoIteracion = nodoIteracion.anterior;
-        
-        return nodoIteracion.dato;
-    }
     
     /**
      * Obtiene el dato de la lista en el índice indicado.
@@ -217,20 +281,20 @@ public class Lista<T> {
         if (0 > indice || indice >= this.cantidadDatos)
         	throw new ExcepcionLista("ERROR: Indice incorrecto al obtener de la lista");
 
-        T dato = null;
+        Nodo<T> nodo = null;
         
         if ((this.cantidadDatos / 2) >= indice)
         {
         	// El indice se encuentra en la mitad inferior (o justo en la mitad)
         	// Es decir, hago el bucle arrancando por this.primero
-        	dato = buscarDatoMitInferior(indice);
+        	nodo = buscarMitadInferior(indice);
         } else
         {
         	// Arranco por la mitad superior
-        	dato = buscarDatoMitSuperior(indice);
+        	nodo = buscarMitadSuperior(indice);
         }
         
-        return dato;
+        return nodo.dato;
     }
 
     /**
@@ -243,7 +307,18 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void modificarDato(T dato, int indice) {
-        // TODO: Completar.
+    	if (0 > indice || indice >= this.cantidadDatos)
+        	throw new ExcepcionLista("ERROR: Indice incorrecto al obtener de la lista");
+    	Nodo<T> nodoModificar = null;
+    	
+    	if (indice > this.cantidadDatos/2)
+    		nodoModificar = buscarMitadSuperior(indice);
+    	else
+    		nodoModificar = buscarMitadInferior(indice);
+    	
+    	if (nodoModificar != null)
+    		nodoModificar.dato = dato;
+    	
     }
 
     /**
@@ -263,7 +338,8 @@ public class Lista<T> {
     public boolean vacio() {
         return (this.cantidadDatos == 0);
     }
-
+    
+    
     /**
      * Obtiene un iterador bidireccional posicionado
      * en el primer dato de la lista.
@@ -272,8 +348,7 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador() {
-        // TODO: Completar.
-        return (Iterador<T>) new Object();
+    	 return new IteradorLista<>(this);
     }
 
     /**
@@ -288,7 +363,9 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador(int indice) {
-        // TODO: Completar.
-        return (Iterador<T>) new Object();
+    	if (0 > indice || indice > this.cantidadDatos)
+            throw new ExcepcionLista("ERROR: Indice fuera de rango al crear el iterador");
+
+        return new IteradorLista<>(this, indice);
     }
 }

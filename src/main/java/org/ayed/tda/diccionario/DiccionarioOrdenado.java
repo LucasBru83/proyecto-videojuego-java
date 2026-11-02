@@ -333,6 +333,14 @@ public class DiccionarioOrdenado<C, V> {
         return valorBuscado;
     }
 
+    /**
+     * Fórmula recursiva para recorrer en in Order el ABB
+     * 
+     * <p>
+     * 	NOTA: el metodo devuelve el ABB ordenado
+     * @param raizAux sub raices que se irán iterando por el arbol (primera llamada raiz original)
+     * @param recorrido lista final en in orden del ABB
+     */
     private void recorrerInorder(Nodo<C, V> raizAux, Lista<Tupla<C, V>> recorrido)
     {
     	if (raizAux != null)
@@ -360,6 +368,12 @@ public class DiccionarioOrdenado<C, V> {
         return listaInorder;
     }
 
+    /**
+     * Fórmula recursiva para recorrer en Pre Order el ABB
+     * 
+     * @param raizAux sub raices que se irán iterando por el arbol (primera llamada raiz original)
+     * @param recorrido lista final en pre order del ABB
+     */
     private void recorrerPreorder(Nodo<C, V> raizAux, Lista<Tupla<C, V>> recorrido)
     {
     	if (raizAux != null)
@@ -385,7 +399,12 @@ public class DiccionarioOrdenado<C, V> {
     	
         return listaPreorder;
     }
-    
+    /**
+     * Fórmula recursiva para recorrer en Post Order el ABB
+     * 
+     * @param raizAux sub raices que se irán iterando por el arbol (primera llamada raiz original)
+     * @param recorrido lista final en post order del ABB
+     */
     private void recorrerPostorder(Nodo<C, V> raizAux, Lista<Tupla<C, V>> recorrido)
     {
     	if (raizAux != null)
