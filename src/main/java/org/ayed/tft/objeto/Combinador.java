@@ -1,5 +1,16 @@
 package org.ayed.tft.objeto;
 
+import org.ayed.tda.diccionario.DiccionarioOrdenado;
+import org.ayed.tda.comparador.Comparador;
+import org.ayed.tft.*;
+import org.ayed.tft.ejercito.ArchivoNoExistenteException;
+
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Scanner;
+
+
 /**
  * Combinaciones de componentes conocidas.
  * <p>
@@ -11,13 +22,132 @@ public class Combinador {
 	private Componente componenteA;
 	private Componente componenteB;
 	private Objeto objetoResultante;
+	private DiccionarioOrdenado<ClaveCombinacion, Objeto> combinaciones;
+	private int cantidadObjetos; 
     /**
      * Constructor de Combinador.
      * <p>
      * Crea un combinador sin ninguna combinación conocida.
      */
     public Combinador() {
-        // TODO: Completar.
+    	this.componenteA = null;
+    	this.componenteB = null;
+    	this.objetoResultante = null;
+        this.combinaciones = new DiccionarioOrdenado<>(new ComparadorClaveCombinacion());
+        this.cantidadObjetos = 0;
+    }
+
+    /**
+     * Constructor de combinador por medio de carga de un archivo con configuraciones
+     * preestablecidas.
+     * <p>
+     * formato .txt
+     * <pre>
+     * [COMBINACIONES]
+     * NOMBRE:ESTADISTICA:BONIFICACION,NOMBRE:ESTADISTICA:BONIFICACION,NOMBRE_RESULTANTE
+     * Componente componenteA, Componente componenteB, String nombreResultante
+     * </pre>
+     * El metodo se invoca una unica vez al iniciar la partida.
+     *
+     * @param ruta Ruta del archivo de configuracion.
+     *             No puede ser nula ni vacia.
+     * @return el combinador con todas las combinaciones cargadas.
+     * @throws IllegalArgumentException    si la ruta es nula o vacia.
+     * @throws ArchivoNoExistenteException si el archivo no existe o no puede leerse.
+     */
+    public static Combinador cargar(String ruta) {
+        if (ruta == null || ruta.trim().isEmpty())
+            throw new IllegalArgumentException("ERROR: La ruta del archivo de combinaciones no puede ser nula ni vacía.");
+
+        Combinador combinador = null;
+        FileReader archivo = null;
+        
+        try
+        {
+        	archivo = new FileReader(ruta);
+            combinador = new Combinador();
+            procesarArchivo(archivo, combinador);
+            
+        } catch (FileNotFoundException e) {
+            throw new ArchivoNoExistenteException("ERROR: El archivo de combinaciones no existe en la ruta: " + ruta);
+        } 
+
+        return combinador;
+    }
+
+    /**
+     * Procesa línea por línea el archivo de configuración de combinaciones.
+     *
+     * @param archivo    Archivo abierto para lectura.
+     * @param combinador Combinador donde se agregan las combinaciones leídas.
+     */
+    private static void procesarArchivo(FileReader archivo, Combinador combinador) {
+        final String SECCION_COMBINACIONES = "[COMBINACIONES]";
+        final int PARTE_COMPONENTE_A = 0;
+        final int PARTE_COMPONENTE_B = 1;
+        final int PARTE_NOMBRE_RESULTANTE = 2;
+        final int PARTES_POR_COMBINACION = 3;
+
+        String seccionActual = "";
+        String linea;
+        String[] partes;
+
+        Scanner scanner = new Scanner(archivo);
+        		
+        while (scanner.hasNextLine())
+        {
+        	linea = scanner.nextLine().trim();
+
+            if (!linea.isEmpty())
+            {
+               if (linea.startsWith("[") && linea.endsWith("]"))
+               {
+            	   seccionActual = linea;
+               } else if (seccionActual.compareTo(SECCION_COMBINACIONES) == 0)
+               {
+            	   partes = linea.split(",");
+
+            	   if (partes.length == PARTES_POR_COMBINACION)
+            	   {
+            		   combinador.agregar(
+            				   deserializarComponente(partes[PARTE_COMPONENTE_A]),
+            				   deserializarComponente(partes[PARTE_COMPONENTE_B]),
+            				   partes[PARTE_NOMBRE_RESULTANTE].trim());
+            	   }
+               	}
+            }
+        }
+        scanner.close();
+        
+    }
+
+    /**
+     * Deserializa un componente.
+     * 
+     * Estructura guardada: NOMBRE:ESTADISTICA:BONIFICACION.
+     *
+     * @param componenteSerializado Cadena serializada del componente.
+     * @return el componente reconstruido o null si hay campos incorrectos (o no hay).
+     */
+    private static Componente deserializarComponente(String componenteSerializado) {
+        final int PARTE_NOMBRE = 0;
+        final int PARTE_ESTADISTICA = 1;
+        final int PARTE_BONIFICACION = 2;
+        final int PARTES_POR_COMPONENTE = 3;
+        
+        Componente componente = null;
+        String[] valores = componenteSerializado.trim().split(":");
+
+        if (valores.length == PARTES_POR_COMPONENTE)
+        {
+        	componente = new Componente(
+                    valores[PARTE_NOMBRE].trim(),
+                    Estadistica.valueOf(valores[PARTE_ESTADISTICA].trim()),
+                    Integer.parseInt(valores[PARTE_BONIFICACION].trim()));
+        	
+        }
+
+        return componente;
     }
 
     /**
@@ -34,7 +164,32 @@ public class Combinador {
      * @throws IllegalArgumentException si algún componente es nulo, o el nombre es nulo o vacío.
      */
     public void agregar(Componente primero, Componente segundo, String nombreResultante) {
-        // TODO: Completar.
+        if (primero == null)
+        	throw new IllegalArgumentException("ERROR: primer componente nulo al agregar");
+        if (segundo == null)
+        	throw new IllegalArgumentException("ERROR: segundo componente nulo al agregar");
+        if (nombreResultante == null)
+        	throw new IllegalArgumentException("ERROR: el nombre es nulo");
+        if (nombreResultante.isBlank())
+        	throw new IllegalArgumentException("ERROR: el nombre está vacío");
+        
+        Objeto objeto = new ObjetoCombinado(primero, segundo, nombreResultante);
+        
+        ClaveCombinacion clave = new ClaveCombinacion(primero, segundo);
+        
+        if (this.combinaciones.obtenerValor(clave) == null)
+        {
+        	this.combinaciones.agregar(clave, objeto);
+        	this.cantidadObjetos++;
+        } else
+        {
+        	this.combinaciones.eliminar(clave);
+        	this.combinaciones.agregar(clave, objeto);
+        }
+        this.componenteA = primero;
+        this.componenteB = segundo;
+        this.objetoResultante = objeto;
+
     }
 
     /**
@@ -50,10 +205,120 @@ public class Combinador {
      *                                          de componentes.
      */
     public Objeto combinar(Componente primero, Componente segundo) {
-        // TODO: Completar.
-    	if (primero == null || segundo == null)
-    		throw new IllegalArgumentException("ERROR: Alguno de los componentes es nulo");
+        if (primero == null)
+        	throw new IllegalArgumentException("ERROR: El primer componente es null al combinar");
+        if (segundo == null)
+        	throw new IllegalArgumentException("ERROR: El primer componente es null al combinar");
     	
-        return null;
+        Objeto objeto = null;
+        ClaveCombinacion clave = new ClaveCombinacion(primero, segundo);
+        objeto = this.combinaciones.obtenerValor(clave);
+        
+        if (objeto == null)
+            throw new CombinacionNoEncontradaException("ERROR: Combinacion no encontrada en la configuracion.");
+
+        this.objetoResultante = objeto;
+        return objeto;
     }
+    
+    /**
+     * Clase privada del metodo para generar una clave a un par A B / B A de componentes.
+     * <p>
+     * Combinar A con B y combinar B con A dan el mismo resultado.
+     */
+    private static class ClaveCombinacion {
+        private final Componente primero;
+        private final Componente segundo;
+
+        public ClaveCombinacion(Componente uno, Componente otro)
+        {
+            if (compararComponentes(uno, otro) <= 0)
+            {
+                this.primero = uno;
+                this.segundo = otro;
+            } else
+            {
+                this.primero = otro;
+                this.segundo = uno;
+            }
+        }
+    }
+
+    /**
+     * Comparador de claveCombinacion sin importar Par A B || B A
+     * <p>
+     * 
+     */
+    private static class ComparadorClaveCombinacion implements Comparador<ClaveCombinacion> {
+
+    	/**
+    	 * una claveCombinacion es igual a otra si sus dos componentes son iguales.
+    	 * 
+    	 * @param una ClaveCombinacion
+    	 * @param otra ClaveCombinacio
+    	 * @return 0 si una == otra, < 0 si una < otra y > 0 si una > otra
+    	 */
+    	@Override
+    	public int comparar(ClaveCombinacion una, ClaveCombinacion otra)
+    	{
+    		int comparacion = compararComponentes(una.primero, otra.primero);
+
+    		if (comparacion == 0)
+    			comparacion = compararComponentes(una.segundo, otra.segundo);
+
+    		return comparacion;
+    	}
+    }
+
+    /**
+     * Comparacion entre Componentes mas detallada que Componente.equals(otro)
+     * 
+     * @param uno primer componente
+     * @param otro segundo componente a evaluar
+     * @return 0 si uno == otro, 0 > return si uno < otro y 0 < si uno > otro
+     * 
+     */
+    private static int compararComponentes(Componente uno, Componente otro) {
+        int comparacion = Integer.signum(
+                uno.obtenerNombre().compareTo(otro.obtenerNombre())); // -1 0 1
+
+        Estadistica[] valores = Estadistica.values();
+        int i = 0;
+
+        while (comparacion == 0 && i < valores.length) {
+            comparacion = Integer.signum(Integer.compare(
+                    uno.obtenerBonificacion(valores[i]),
+                    otro.obtenerBonificacion(valores[i])));
+            i++;
+        }
+
+        return comparacion;
+    }
+    
+    private static class ObjetoCombinado implements Objeto {
+
+    	private String nombre;
+    	private Componente componenteA;
+    	private Componente componenteB;
+    	
+    	public ObjetoCombinado(Componente uno, Componente dos, String nombreObjeto) {
+    		this.nombre = nombreObjeto;
+    		this.componenteA = uno;
+    		this.componenteB = dos;
+    	}
+    	
+		@Override
+		public String obtenerNombre() {
+			return this.nombre;
+		}
+		@Override
+		public int obtenerBonificacion(Estadistica estadistica) {
+			int bonificado = componenteA.obtenerBonificacion(estadistica) +
+					componenteB.obtenerBonificacion(estadistica);
+			return bonificado;
+		}
+    	
+    }
+
 }
+

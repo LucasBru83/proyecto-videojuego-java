@@ -13,6 +13,8 @@ import org.ayed.tft.tienda.*;
 
 public class Main {
 	private static final Scanner SCANNER = new Scanner(System.in);
+	private static final String RUTA_COMBINACIONES = "combinaciones_tft.txt";
+	private static final Combinador COMBINADOR = Combinador.cargar(RUTA_COMBINACIONES);
 
 	/**
 	 * Programa principal en forma de menús desplegables en la consola donde se prueba el comportamiento

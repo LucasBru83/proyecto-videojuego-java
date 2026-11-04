@@ -48,5 +48,6 @@ build/
 bin/
 out/
 
-### Archivos de guardado de partida (Runtime) ###
+### Archivos ###
 partida_tft.txt
+DOCUMENTACION.md

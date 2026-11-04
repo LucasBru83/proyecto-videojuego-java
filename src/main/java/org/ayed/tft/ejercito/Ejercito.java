@@ -1187,7 +1187,7 @@ public class Ejercito {
 
             tableroDefecto.limpiar();
             
-            Ejercito ejercito = new Ejercito(tiendaDefecto, bancoDefecto, tableroDefecto);
+            Ejercito ejercito = new Ejercito(tiendaDefecto, bancoDefecto, tableroDefecto); // Ejercito default
             procesarArchivo(archivo, ejercito, catalogo); // pisar los datos
             
             archivo.close();
