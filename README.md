@@ -6,7 +6,7 @@
 
 ## Alumno
 
-- APELLIDO, NOMBRE - PADRÓN
+- Brunacci, Lucas Ezequiel - 113650
 
 ## Entregables
 
@@ -77,10 +77,69 @@ Estas son las suites de cada entrega:
 
 ## Aclaraciones para el corrector
 
-Si necesitás aclarar o justificar alguna decisión de implementación,
-lo podés hacer escribiendo en esta sección del README.
 
----
+### Archivos
+-----
+Los archivos de guardado y configuracion están preparados para ser .txt.
+
+### Formato de los archivos
+#### Archivo de guardado
+Ubicacion: raiz.
+
+`📄 partida_tft.txt`
+
+Serializacion componente/objeto: 
+nombreComponente:EstadisticaAfectada:Bonificacion
+```text
+ORO:9                      -- Oro del jugador
+NIVEL:1                    -- nivel del jugador
+[BANCO]                    -- separador
+0,Blitzcrank,1,NINGUNO     -- idxBanco,nombreCampeon,estrellas,inventario
+1,Veigar,2,NINGUNO         -- idxBanco,nombreCampeon,estrellas,inventario
+[TABLERO]                  -- separador
+4,7,Veigar,1,NINGUNO       -- idxTablero,nombreCampeon,estrellas,inventario
+[INVENTARIO]               -- separador
+Espadón:DANIO:15           -- nombreObjeto:EstadisticaAfectada:Bonificacion
+Cinturón de Gigante:VIDA:150     -- nombreObjeto:EstadisticaAfectada:Bonificacion
+Vara Innecesariamente Larga:DANIO:20 ''
+[RESERVA_TIENDA]           -- separador
+Garen,81                   -- nombreCampeon,ReservaCopias
+Nidalee,81                 -- nombreCampeon,ReservaCopias              ..
+Ahri,63                    ..
+Blitzcrank,62              ..
+Veigar,32                  ..
+Draven,18                  ..
+Yasuo,9                    ..
+[OFERTAS_TIENDA]           -- separador
+VACIO                      -- slot 1 tienda
+Nidalee                    -- slot 2 tienda
+VACIO                      -- slot 3 tienda
+VACIO                      -- slot 4 tienda
+VACIO                      -- slot 5 tienda
+```
+
+
+#### Archivo de configuracion
+
+Ubicacion: raiz.
+
+El orden de los componentes no influye.
+
+componente1,componente2,nombreObjetoResultante
+
+Serializacion componente: 
+nombreComponente:EstadisticaAfectada:Bonificacion
+
+`📄 combinaciones_tft.txt`
+```text
+[COMBINACIONES]
+Lágrimas:MANA_POR_ATAQUE:2,Espada:DANIO:10,Filo de Maná
+Espada:DANIO:10,Arco:CADENCIA:-10,Filo Veloz
+Lágrimas:MANA_POR_ATAQUE:2,Lágrimas:MANA_POR_ATAQUE:2,Bufo Azul
+```
+-----
+
+
 
 ## Licencia y Propiedad Intelectual
 
