@@ -86,9 +86,9 @@ Los archivos de guardado y configuracion están preparados para ser .txt.
 #### Archivo de guardado
 Ubicacion: raiz.
 
-`📄 partida_tft.txt`
+`📄 partida_tft.txt` con formato de guardado de objetos para la entrega 1 *(solo componentes)*.
 
-Serializacion componente/objeto: 
+Serializacion V.1 componente/objeto: 
 nombreComponente:EstadisticaAfectada:Bonificacion
 ```text
 ORO:9                      -- Oro del jugador
@@ -118,6 +118,33 @@ VACIO                      -- slot 4 tienda
 VACIO                      -- slot 5 tienda
 ```
 
+`📄 partida_tft.txt` con formato de guardado de objetos para la entrega 1 *(solo componentes)*.
+
+Serializacion V.2 componente: 
+```code
+C:nombreComponente:estadisticaAfectada:bonificacion
+```
+Serializacion V.2 objeto: 
+```code
+O:nombreObjeto:componente1:componente2
+```
+
+tipoObjeto = 'C' --> Componente. 'O' --> Objeto combinado por dos componentes.
+```text
+[...]
+
+[BANCO]                    -- separador
+0,Blitzcrank,1,C;Espada;DANIO;10|O;Filo de Maná;Espada;DANIO;10;Lagrimas;MANA_POR_ATAQUE;2 -- idxBanco,nombreCampeon,estrellas,objeto1|objeto2|objeto3
+
+[...]
+
+[INVENTARIO]               -- separador
+C:Espadón:DANIO:15           -- tipo:nombreObjeto:estadisticaAfectada:bonificacion
+O;Filo de Maná;Espada;DANIO;10;Lagrimas;MANA_POR_ATAQUE;2    -- tipo:nombreObjeto:nombre1:estadistica1:bonificacion1:nombre2:estadistica2:bonificacion2
+C:Vara Innecesariamente Larga:DANIO:20
+
+[...]
+```
 
 #### Archivo de configuracion
 

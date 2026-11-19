@@ -19,22 +19,14 @@ import java.util.Scanner;
  * resultado.
  */
 public class Combinador {
-	private Componente componenteA;
-	private Componente componenteB;
-	private Objeto objetoResultante;
 	private DiccionarioOrdenado<ClaveCombinacion, Objeto> combinaciones;
-	private int cantidadObjetos; 
     /**
      * Constructor de Combinador.
      * <p>
      * Crea un combinador sin ninguna combinación conocida.
      */
     public Combinador() {
-    	this.componenteA = null;
-    	this.componenteB = null;
-    	this.objetoResultante = null;
         this.combinaciones = new DiccionarioOrdenado<>(new ComparadorClaveCombinacion());
-        this.cantidadObjetos = 0;
     }
 
     /**
@@ -60,17 +52,22 @@ public class Combinador {
             throw new IllegalArgumentException("ERROR: La ruta del archivo de combinaciones no puede ser nula ni vacía.");
 
         Combinador combinador = null;
+        SerializadorObjetos serializador = null;
         FileReader archivo = null;
         
         try
         {
         	archivo = new FileReader(ruta);
             combinador = new Combinador();
-            procesarArchivo(archivo, combinador);
+            serializador = new SerializadorObjetos(combinador);
+            procesarArchivo(archivo, combinador, serializador);
+            archivo.close();
             
         } catch (FileNotFoundException e) {
             throw new ArchivoNoExistenteException("ERROR: El archivo de combinaciones no existe en la ruta: " + ruta);
-        } 
+        } catch (IOException e) {
+            throw new ArchivoNoExistenteException("ERROR: Fallo al leer el archivo: " + ruta);
+    	}
 
         return combinador;
     }
@@ -81,7 +78,7 @@ public class Combinador {
      * @param archivo    Archivo abierto para lectura.
      * @param combinador Combinador donde se agregan las combinaciones leídas.
      */
-    private static void procesarArchivo(FileReader archivo, Combinador combinador) {
+    private static void procesarArchivo(FileReader archivo, Combinador combinador, SerializadorObjetos serializador) {
         final String SECCION_COMBINACIONES = "[COMBINACIONES]";
         final int PARTE_COMPONENTE_A = 0;
         final int PARTE_COMPONENTE_B = 1;
@@ -110,8 +107,8 @@ public class Combinador {
             	   if (partes.length == PARTES_POR_COMBINACION)
             	   {
             		   combinador.agregar(
-            				   deserializarComponente(partes[PARTE_COMPONENTE_A]),
-            				   deserializarComponente(partes[PARTE_COMPONENTE_B]),
+            				   (Componente) serializador.deserializar(partes[PARTE_COMPONENTE_A]),
+            				   (Componente) serializador.deserializar(partes[PARTE_COMPONENTE_B]),
             				   partes[PARTE_NOMBRE_RESULTANTE].trim());
             	   }
                	}
@@ -121,14 +118,15 @@ public class Combinador {
         
     }
 
-    /**
+    
+    /*
      * Deserializa un componente.
      * 
      * Estructura guardada: NOMBRE:ESTADISTICA:BONIFICACION.
      *
      * @param componenteSerializado Cadena serializada del componente.
      * @return el componente reconstruido o null si hay campos incorrectos (o no hay).
-     */
+     
     private static Componente deserializarComponente(String componenteSerializado) {
         final int PARTE_NOMBRE = 0;
         final int PARTE_ESTADISTICA = 1;
@@ -150,6 +148,8 @@ public class Combinador {
         return componente;
     }
 
+    */
+    
     /**
      * Agrega una combinación.
      * <p>
@@ -180,15 +180,12 @@ public class Combinador {
         if (this.combinaciones.obtenerValor(clave) == null)
         {
         	this.combinaciones.agregar(clave, objeto);
-        	this.cantidadObjetos++;
         } else
         {
         	this.combinaciones.eliminar(clave);
         	this.combinaciones.agregar(clave, objeto);
         }
-        this.componenteA = primero;
-        this.componenteB = segundo;
-        this.objetoResultante = objeto;
+
 
     }
 
@@ -217,7 +214,6 @@ public class Combinador {
         if (objeto == null)
             throw new CombinacionNoEncontradaException("ERROR: Combinacion no encontrada en la configuracion.");
 
-        this.objetoResultante = objeto;
         return objeto;
     }
     
@@ -295,7 +291,11 @@ public class Combinador {
         return comparacion;
     }
     
-    private static class ObjetoCombinado implements Objeto {
+    /**
+     * Clase auxiliar de un objeto Combinado el cual guarda su nombre resultante
+     * y los componentes que lo componen (no importa el orden).
+     */
+    private static class ObjetoCombinado implements Objeto, ComponentesObjeto {
 
     	private String nombre;
     	private Componente componenteA;
@@ -316,6 +316,16 @@ public class Combinador {
 			int bonificado = componenteA.obtenerBonificacion(estadistica) +
 					componenteB.obtenerBonificacion(estadistica);
 			return bonificado;
+		}
+		
+		@Override
+		public Componente obtenerPrimerComponente() {
+			return this.componenteA;
+		}
+		
+		@Override
+		public Componente obtenerSegundoComponente() {
+			return this.componenteB;
 		}
     	
     }

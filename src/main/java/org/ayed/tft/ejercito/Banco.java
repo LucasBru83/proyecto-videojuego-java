@@ -71,9 +71,27 @@ public class Banco {
     	return posicion;
     }
     
+    
+    /**
+     * insertar un campeon en el banco en la posicion indice indicada
+     * @param indice posicion 0 - 9 del banco. No puede estar fuera del rango.
+     * @param campeon campeon a insertar no puede ser nulo
+     * @throws PosicionInvalidaException si el índice está fuera de rango.
+     * @throws IllegalArgumentException si el campeon es nulo.
+     */
     public void insertar(int indice, Campeon campeon) {
-    	this.banco.asignar(indice, campeon);
-    	this.cantidadCampeones++;
+    	if (0 > indice || this.CAPACIDAD <= indice)
+    		throw new PosicionInvalidaException("ERROR: indice invalido al insertar en banco");
+    	if (campeon == null)
+    		throw new IllegalArgumentException("ERROR: campeon nulo");
+    	
+    	if (this.banco.obtener(indice) == null)
+    	{
+    		this.banco.asignar(indice, campeon);
+        	this.cantidadCampeones++;
+    	} else
+    		this.banco.asignar(indice, campeon);
+    	
     }
 
     /**
@@ -126,7 +144,7 @@ public class Banco {
      */
     public void limpiar(int indice) {
     	
-    	if ((0 <= indice || indice < this.banco.tamanio()) && this.cantidadCampeones > 0)
+    	if ((0 <= indice && indice < this.banco.tamanio()) && this.cantidadCampeones > 0)
     	{
     		this.banco.limpiar(indice);
         	this.cantidadCampeones--;

@@ -50,6 +50,14 @@ public class Componente implements Objeto {
     }
 
     /**
+     * Obtiene la estadistica que bonifica el componente
+     * @return Estadistica
+     */
+    public Estadistica obtenerEstadisticaBonificada() {
+    	return this.estadistica;
+    }
+    
+    /**
      * Compara este componente con otro objeto.
      * <p>
      * Dos componentes son iguales si bonifican la misma estadística en la misma

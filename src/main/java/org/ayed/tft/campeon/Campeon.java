@@ -333,10 +333,10 @@ public class Campeon {
     		throw new IllegalStateException("ERROR: El campeon que intenta atacar NO esta vivo");
     	
     	
-    	int danioTotal = this.obtenerEstadistica(Estadistica.DANIO) + rng.entero(-15, 15);
+    	int danioTotal = Math.max(0, this.obtenerEstadistica(Estadistica.DANIO) + rng.entero(-15, 15));
     	
     	if (objetivo.estaVivo())
-    		objetivo.recibirDanio(Math.max(objetivo.obtenerEstadistica(Estadistica.VIDA) - danioTotal, 0));
+    		objetivo.recibirDanio(danioTotal);
     	
     	this.manaEnCombate = Math.min(this.obtenerEstadistica(Estadistica.MANA_MAXIMO), this.manaEnCombate + this.obtenerEstadistica(Estadistica.MANA_POR_ATAQUE));
     }

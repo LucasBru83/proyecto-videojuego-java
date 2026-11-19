@@ -426,11 +426,8 @@ public class Tienda {
     		logger.warning("[ADVERTENCIA]: La tienda muestra un campeón sin copias disponibles");
     		copiaCampeon = null;
     	}
-
-
-    	this.tienda.limpiar(indice); 
-    								
     	
+    	this.tienda.limpiar(indice); 	
         return copiaCampeon;
     }
 
@@ -557,11 +554,15 @@ public class Tienda {
      * @param campeon a insertar
      */
     public void establecerOferta(int indice, Campeon campeon) {
-    	if (0 <= indice || indice < 5)
+    	if (0 <= indice && indice < 5)
     		this.tienda.asignar(indice, campeon);
     		
     }
     
+    /**
+     * obtener el catalogo actual
+     * @return Catalogo actual
+     */
     public Catalogo obtenerCatalogo() {
     	return this.catalogo;
     }

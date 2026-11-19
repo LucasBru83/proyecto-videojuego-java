@@ -22,6 +22,7 @@ import org.ayed.tft.tablero.Tablero;
 public class Combate {
 	private ColaPrioridad<Combatiente> colaCombate;
 	private VectorDinamico<Combatiente> campeonesDisponibles;
+	private VectorDinamico<EventoCombate> memoriaCiclos; 
 	private boolean terminado = false;
 	private int cicloActual;
 	private Resultado resultado;
@@ -61,6 +62,7 @@ public class Combate {
     	
     	this.colaCombate = new ColaPrioridad<>(new ComparadorCombate());
     	this.campeonesDisponibles = new VectorDinamico<>();
+    	this.memoriaCiclos = new VectorDinamico<>();
     	this.terminado = false;
     	this.resultado = Resultado.EN_CURSO;
     	this.cicloActual = 0;
@@ -74,8 +76,7 @@ public class Combate {
     }
     
     /**
-     * reiniciar cada campeon que haya en el tablero y lo agrega a campeones disponibles.
-     * @return devuelve true si se puede habilitar el combate, false de lo contrario.
+     * Agregar todos los campeones disponibles a la cola de combate
      */
     private void iniciarColaCombate()
     {
@@ -125,6 +126,33 @@ public class Combate {
     }
     
     /**
+     * Obtiene una copia de los eventos ocurridos en el ciclo actual.
+     *
+     * @return vector con los eventos del ciclo.
+     */
+    public VectorDinamico<EventoCombate> obtenerEventos() {
+    	return new VectorDinamico<>(this.memoriaCiclos);
+    }
+
+    /**
+     * Obtiene el número del ciclo actual.
+     *
+     * @return el ciclo actual.
+     */
+    public int obtenerCicloActual() {
+    	return this.cicloActual;
+    }
+
+    /**
+     * Obtiene el tablero sobre el que se desarrolla el combate.
+     *
+     * @return el tablero del combate.
+     */
+    public Tablero obtenerTablero() {
+    	return this.tablero;
+    }
+    
+    /**
      * Avanza el combate un ciclo.
      * <p>
      * Resuelve las acciones de todos los campeones que deban actuar en ese
@@ -133,11 +161,19 @@ public class Combate {
     public void avanzar() {
         if (!terminado)
         {
+        	limpiarCiclos();
         	this.cicloActual++;
+        	
+        	EventoCombate eventoCombate = null;
         	Combatiente primerEnemigo = null;
         	Combatiente combatienteActual = null;
         	Campeon campeonActual = null;
+        	Campeon campeonEnemigo = null;
         	Combatiente colaSiguiente = this.colaCombate.siguiente();
+        	
+        	boolean objetivoMuerto = false;
+        	int vidaAntes = 0, vidaDespues = 0, danio = 0;
+        	
         	while (!this.colaCombate.vacio() && colaSiguiente.obtenerProximoCiclo() <= this.cicloActual )
         	{
         		combatienteActual = this.colaCombate.eliminar();
@@ -145,9 +181,24 @@ public class Combate {
         		
         		if (campeonActual.estaVivo())
         		{
+        			// Ya valida que este vivo en obtenerEnemigo()
         			primerEnemigo = obtenerEnemigo(combatienteActual);
         			if (primerEnemigo != null)
+        			{
+        				campeonEnemigo = primerEnemigo.obtenerCampeon();
+        				vidaAntes = campeonEnemigo.obtenerVidaActual();
+        				
         				campeonActual.atacar(primerEnemigo.obtenerCampeon(), rng);
+        				
+        				vidaDespues = campeonEnemigo.obtenerVidaActual();
+        				danio = vidaAntes - vidaDespues; // danio real
+        				objetivoMuerto = vidaAntes > 0 && !campeonEnemigo.estaVivo(); // derrota en el ciclo
+        				
+        				// Registro del evento
+        				eventoCombate = new EventoCombate(combatienteActual, primerEnemigo, danio, objetivoMuerto);
+        				this.memoriaCiclos.agregar(eventoCombate);
+        			}
+        				
 
         			combatienteActual.insertarProximoCiclo(this.cicloActual +
 							campeonActual.obtenerEstadistica(Estadistica.CADENCIA));
@@ -165,6 +216,13 @@ public class Combate {
     }
     
     /**
+     * Limpia el vector de eventos (registro de cada ciclo) para prepararlo a un nuevo ciclo.
+     */
+    private void limpiarCiclos() {
+    	while (!memoriaCiclos.vacio())
+    		memoriaCiclos.eliminar();
+    }
+    /**
      * Obtiene el primer enemigo que esta vivo del vector de combatientes disponibles en el tablero.
      * Si no hay, devuelve null.
      * @param combatiente combatiente a enfrentar
@@ -180,11 +238,13 @@ public class Combate {
     	{
     		enemigo = this.campeonesDisponibles.obtener(i);
     		
-    		if ((enemigo.esAliado() != combatiente.esAliado()) && enemigo.campeon.estaVivo())
+    		if ((enemigo.esAliado() != combatiente.esAliado()) && enemigo.obtenerCampeon().estaVivo())
     			encontrado = true;
     		i++;
     	}
     	
+    	if (!encontrado)
+    		enemigo = null;
     	return enemigo;
     }
 
@@ -245,45 +305,6 @@ public class Combate {
    	return cantidadVivos;
    }
     
-    private class Combatiente {
-    	private Campeon campeon;
-    	private boolean esAliado;
-    	private int proximoCiclo;
-    	
-    	public Combatiente(Campeon campeon, boolean esAliado) {
-    		this.campeon = campeon;
-    		this.esAliado = esAliado;
-    		this.proximoCiclo = campeon.obtenerEstadistica(Estadistica.CADENCIA);
-    	}
-    	
-    	public Campeon obtenerCampeon() {
-    		return this.campeon;
-    	}
-    	public boolean esAliado() {
-    		return this.esAliado;
-    	}
-    	public int obtenerProximoCiclo() {
-    		return this.proximoCiclo;
-    	}
-    	
-    	@SuppressWarnings("unused")
-		public void insertarCampeon(Campeon campeon) {
-    		if (campeon != null)
-    			this.campeon = campeon;
-    	}
-    	@SuppressWarnings("unused")
-		public void insertarAliado(boolean esAliado) {
-
-    			this.esAliado = esAliado;
-    	}
-    	
-    	public void insertarProximoCiclo(int cantidadFinal) {
-    		if (cantidadFinal >= 0)
-    			this.proximoCiclo = cantidadFinal;
-    	}
-    	
-
-    }
     
     private class ComparadorCombate implements Comparador<Combatiente> {
         @Override

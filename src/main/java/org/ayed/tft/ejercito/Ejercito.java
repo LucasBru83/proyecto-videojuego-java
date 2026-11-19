@@ -290,93 +290,97 @@ public class Ejercito {
         Campeon campeonAProcesar = null;
         Campeon campeonComprado = this.tienda.comprar(oferta); // Obtiene una copia
         
-
+        // el unico caso en que tienda devuelve null es cuando la tienda muestra un campeon
+        // sin copias disponibles en reserva.
+        
         // Agregar la oferta al banco.
-        this.banco.colocar(campeonComprado);
-        this.oro -= costoCampeon;
-        tamanioBanco = this.banco.obtenerCantidad();
-        
-        
-        
-        campeonAProcesar = campeonComprado;
-        
-        // Uno de 3 estrellas no puede ser convertido
-        while (procesado && campeonAProcesar.obtenerEstrellas() < 3)
+        if (campeonComprado != null)
         {
+            this.banco.colocar(campeonComprado);
+            this.oro -= costoCampeon;
+            tamanioBanco = this.banco.obtenerCantidad();
+        
 
-            indicesBanco = contarCampeonesIgualesBanco(campeonAProcesar); 
-            indicesTablero = contarCampeonesIgualesTablero(campeonAProcesar);
-            
-            tamanioIndicesBanco = indicesBanco.tamanio(); // Tamanio de los indices que contienen el campeon buscado
-            
-            // CASO A
-            // Si en el tablero no hay ningun campeon igual, en el banco tienen que haber 3.
-            if (indicesTablero.vacio() && tamanioIndicesBanco > 2)
-            {
-            	campeonAProcesar = convertirCampeon(indicesBanco);
-            	procesado = true;
-            }
-            	
-            
-            // CASO B
-            // Si en el tablero hay solo 1 campeon igual, en el banco hay 2:
-            else if (!indicesTablero.filaVacia(FILA_1) && tamanioIndicesBanco == 2)
-            {
-            	// Subir estrella al campeon que conservo
-            	filaCampeonIgualTablero = indicesTablero.elemento(0, 0);
-            	columnaCampeonIgualTablero = indicesTablero.elemento(0, 1);
-            	campeonAConservar = this.tablero.obtener(filaCampeonIgualTablero, columnaCampeonIgualTablero);
-            	campeonAConservar.subirEstrella();
-            	campeonAProcesar = campeonAConservar;
-            	//
-            	
-            	// Desequipar y eliminar los dos del banco.
-            	for (i = 0; i < 2; i++)
-            	{
-            		indiceBanco = indicesBanco.obtener(i);
-            		campeonAEliminar = this.banco.quitar(indiceBanco); 
-            		
-            		// Recorro todos sus objetos, uno por uno voy desequipando y, a su vez, agregando al inventario.
-            		desequiparObjetos(campeonAEliminar);
-            		
-            	}
-            	procesado = true;
-            }
-            
-            // CASO C
-            // Si en el tablero hay 2 campeones iguales, en el banco hay solo 1 (El recien comprado):
-            else if (!indicesTablero.filaVacia(FILA_2) && tamanioIndicesBanco == 1) 
-            {
-            	// Subir estrella al campeon que conservo
-            	filaCampeonIgualTablero = indicesTablero.elemento(FILA_1, 0);
-            	columnaCampeonIgualTablero = indicesTablero.elemento(FILA_1, 1);
-            	campeonAConservar = this.tablero.obtener(filaCampeonIgualTablero, columnaCampeonIgualTablero);
-            	campeonAConservar.subirEstrella();
-            	campeonAProcesar = campeonAConservar;
-            	//
-            	
-            	// Eliminar el campeon sobrante del tablero
-            	filaCampeonIgualTablero = indicesTablero.elemento(FILA_2, 0);
-            	columnaCampeonIgualTablero = indicesTablero.elemento(FILA_2, 1);
-            	campeonAEliminar = this.tablero.quitar(filaCampeonIgualTablero, columnaCampeonIgualTablero);
-            	// Recorro todos sus objetos, uno por uno voy desequipando y, a su vez, agregando al inventario.
-            	desequiparObjetos(campeonAEliminar);
-            	
-            	//
-            	
-            	// Eliminar el campeon del banco
-            	indiceBanco = indicesBanco.obtener(0);
-        		campeonAEliminar = this.banco.quitar(indiceBanco);
-        		
-        		// Recorro todos sus objetos, uno por uno voy desequipando y, a su vez, agregando al inventario.
-        		desequiparObjetos(campeonAEliminar);
-        		
-        		procesado = true;
-   
-            }
-            else
-            	procesado = false;
-           
+	        campeonAProcesar = campeonComprado;
+	        
+	        // Uno de 3 estrellas no puede ser convertido
+	        while (procesado && campeonAProcesar.obtenerEstrellas() < 3)
+	        {
+	
+	            indicesBanco = contarCampeonesIgualesBanco(campeonAProcesar); 
+	            indicesTablero = contarCampeonesIgualesTablero(campeonAProcesar);
+	            
+	            tamanioIndicesBanco = indicesBanco.tamanio(); // Tamanio de los indices que contienen el campeon buscado
+	            
+	            // CASO A
+	            // Si en el tablero no hay ningun campeon igual, en el banco tienen que haber 3.
+	            if (indicesTablero.vacio() && tamanioIndicesBanco > 2)
+	            {
+	            	campeonAProcesar = convertirCampeon(indicesBanco);
+	            	procesado = true;
+	            }
+	            	
+	            
+	            // CASO B
+	            // Si en el tablero hay solo 1 campeon igual, en el banco hay 2:
+	            else if (!indicesTablero.filaVacia(FILA_1) && tamanioIndicesBanco == 2)
+	            {
+	            	// Subir estrella al campeon que conservo
+	            	filaCampeonIgualTablero = indicesTablero.elemento(0, 0);
+	            	columnaCampeonIgualTablero = indicesTablero.elemento(0, 1);
+	            	campeonAConservar = this.tablero.obtener(filaCampeonIgualTablero, columnaCampeonIgualTablero);
+	            	campeonAConservar.subirEstrella();
+	            	campeonAProcesar = campeonAConservar;
+	            	//
+	            	
+	            	// Desequipar y eliminar los dos del banco.
+	            	for (i = 0; i < 2; i++)
+	            	{
+	            		indiceBanco = indicesBanco.obtener(i);
+	            		campeonAEliminar = this.banco.quitar(indiceBanco); 
+	            		
+	            		// Recorro todos sus objetos, uno por uno voy desequipando y, a su vez, agregando al inventario.
+	            		desequiparObjetos(campeonAEliminar);
+	            		
+	            	}
+	            	procesado = true;
+	            }
+	            
+	            // CASO C
+	            // Si en el tablero hay 2 campeones iguales, en el banco hay solo 1 (El recien comprado):
+	            else if (!indicesTablero.filaVacia(FILA_2) && tamanioIndicesBanco == 1) 
+	            {
+	            	// Subir estrella al campeon que conservo
+	            	filaCampeonIgualTablero = indicesTablero.elemento(FILA_1, 0);
+	            	columnaCampeonIgualTablero = indicesTablero.elemento(FILA_1, 1);
+	            	campeonAConservar = this.tablero.obtener(filaCampeonIgualTablero, columnaCampeonIgualTablero);
+	            	campeonAConservar.subirEstrella();
+	            	campeonAProcesar = campeonAConservar;
+	            	//
+	            	
+	            	// Eliminar el campeon sobrante del tablero
+	            	filaCampeonIgualTablero = indicesTablero.elemento(FILA_2, 0);
+	            	columnaCampeonIgualTablero = indicesTablero.elemento(FILA_2, 1);
+	            	campeonAEliminar = this.tablero.quitar(filaCampeonIgualTablero, columnaCampeonIgualTablero);
+	            	// Recorro todos sus objetos, uno por uno voy desequipando y, a su vez, agregando al inventario.
+	            	desequiparObjetos(campeonAEliminar);
+	            	
+	            	//
+	            	
+	            	// Eliminar el campeon del banco
+	            	indiceBanco = indicesBanco.obtener(0);
+	        		campeonAEliminar = this.banco.quitar(indiceBanco);
+	        		
+	        		// Recorro todos sus objetos, uno por uno voy desequipando y, a su vez, agregando al inventario.
+	        		desequiparObjetos(campeonAEliminar);
+	        		
+	        		procesado = true;
+	   
+	            }
+	            else
+	            	procesado = false;
+	           
+	        }
         }
     }
     	
@@ -731,9 +735,11 @@ public class Ejercito {
     }
     
     /**
-     * Serializar objeto para guardar sus estadisticas de componente (entrega1)
+     * Serializar COMPONENTE para guardar sus estadisticas (entrega1). No sirve para objetos.
+     * El méotodo a partir de la entrega 3 queda obsoleto pero lo tengo que dejar porque
+     * los test lo evalúan.
      * <p>
-     * 		Convertir el objeto en un formato lineal con sus componentes
+     * 		Convertir el componente en un formato lineal con sus componentes
      * <p>
      * 		NOMBRE:estadisticaAfectada:Bonificacion
      * 
@@ -747,6 +753,7 @@ public class Ejercito {
         boolean encontrado = false;
         
         Estadistica[] estadisticas = Estadistica.values();
+        
         int i = 0;
         
 
@@ -779,6 +786,7 @@ public class Ejercito {
     	final int SERIAL_NOMBRE = 0;
     	final int SERIAL_ESTADISTICA_BONIFICADA = 1;
     	final int SERIAL_VALOR_BONIFICACION = 2;
+
     	
         String[] valoresSerializados = objetoSerializado.split(":");
         String nombre = valoresSerializados[SERIAL_NOMBRE];
@@ -787,6 +795,7 @@ public class Ejercito {
 
         return new Componente(nombre, estadistica, valor); // Un componente es un objeto
     }
+    
     /**
      * Guarda el estado completo del ejército en un archivo.
      * <p>
@@ -1193,7 +1202,6 @@ public class Ejercito {
             archivo.close();
             return ejercito;
         } catch (FileNotFoundException e) {
-            // Captura explícita de archivo no encontrado requerida por el test
             throw new ArchivoNoExistenteException("ERROR: El archivo no existe en la ruta: " + ruta);
         } catch (IOException e) {
             throw new ArchivoNoExistenteException("ERROR: Fallo al leer el archivo: " + ruta);
@@ -1215,7 +1223,7 @@ public class Ejercito {
 	 */
 	public Campeon obtenerOferta(int i) {
 		Campeon campeon = null;
-		if (0 < i || i < 5)
+		if (0 <= i && i < 5)
 			campeon = this.tienda.obtenerOferta(i);
 		
 		return campeon;

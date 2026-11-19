@@ -5,6 +5,7 @@ import java.util.Scanner;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.*;
+import org.ayed.tft.combate.Combate;
 import org.ayed.tft.ejercito.*;
 import org.ayed.tft.objeto.*;
 import org.ayed.tft.rng.*;
@@ -13,8 +14,12 @@ import org.ayed.tft.tienda.*;
 
 public class Main {
 	private static final Scanner SCANNER = new Scanner(System.in);
-	private static final String RUTA_COMBINACIONES = "combinaciones_tft.txt";
-	private static final Combinador COMBINADOR = Combinador.cargar(RUTA_COMBINACIONES);
+	private static final int OPCION_MODO_PRUEBAS = 7;
+	private static final int OPCION_SALIR = 8;
+	private static final int CICLOS_MAXIMOS_SIMULACION = 1000;
+	ConfiguracionInicial configuracion = new ConfiguracionInicial();
+	Catalogo catalogo = configuracion.obtenerCatalogo();
+	Combinador combinador = configuracion.obtenerCombinador();
 
 	/**
 	 * Programa principal en forma de menús desplegables en la consola donde se prueba el comportamiento
@@ -86,9 +91,9 @@ public class Main {
 	 */
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("     INICIALIZANDO SIMULADOR TFT - ENTREGA 1       ");
+        System.out.println("            INICIALIZANDO SIMULADOR TFT             ");
         System.out.println("====================================================\n");
-
+        int opcion;
         Catalogo catalogo = inicializarCatalogo();
         RNG rng = new RNGConSemilla(12345L);
         // RNGconSemilla(System.currentTimeMillis()) semilla dinamica (hora actual del sistema en milisegundos)
@@ -106,11 +111,13 @@ public class Main {
 
         prepararEjercitoInicial(ejercito);
 
+        // Bucle del menu principal
         boolean salir = false;
-        while (!salir) {
+        while (!salir)
+        {
             mostrarMenuPrincipal();
-            int opcion = leerEntero("Seleccione una opción: ");
-            if (opcion == 7)
+            opcion = leerEntero("Seleccione una opción: ");
+            if (opcion == OPCION_SALIR)
             	salir = true;
             else
             	ejercito = procesarOpcionPrincipal(opcion, ejercito, catalogo, rng);
@@ -193,7 +200,8 @@ public class Main {
         System.out.println("4. Vender Campeón");
         System.out.println("5. Inventario y Objetos");
         System.out.println("6. Guardar / Cargar Partida");
-        System.out.println("7. Salir");
+        System.out.println("7. Modo pruebas E1/E2");
+        System.out.println("8. Salir");
     }
     
     /**
@@ -638,6 +646,116 @@ public class Main {
         
         return ejercitoResultado;
     }
+    
+    // -------------------------------------------------------------------------
+    // PRUEBAS ENTREGA 2
+    // -------------------------------------------------------------------------
+    
+    private static void simularCombate(Ejercito ejercito, Catalogo catalogo, RNG rng) {
+        if (ejercito.obtenerCantidadCampeonesTablero() > 0)
+        {
+        	int numeroCombate =  1; //leerEntero("Número de combate enemigo (Enter = 1): ");
+            if (numeroCombate < 1)
+                numeroCombate = 1;
+
+            Tablero tablero = crearTableroDeCombate(ejercito, numeroCombate, catalogo);
+            Combate combate = new Combate(tablero, rng, CICLOS_MAXIMOS_SIMULACION);
+
+            try {
+                new ConsolaCombate().ejecutar(combate);
+            } finally
+            // Evitar fallo y persistencia de danio en campeones.
+            {
+                reiniciarAliados(tablero, ejercito.obtenerFilasDelTablero() / 2);
+            }
+        } else
+        {
+        	System.out.println("❌ No hay campeones aliados desplegados.");
+            System.out.println("   Desplegá al menos uno desde «Banco y Tablero» antes de simular.");
+        }
+
+        
+    }
+    
+    /**
+     * Crear tablero de combate, donde estarán los aliados y también los enemigos.
+     * @param ejercito del jugador
+     * @param numeroCombate combate inicial
+     * @param catalogo catalogo disponible
+     * @return tablero compartido
+     */
+    private static Tablero crearTableroDeCombate(Ejercito ejercito, int numeroCombate, Catalogo catalogo) {
+        int filas = ejercito.obtenerFilasDelTablero();
+        int columnas = ejercito.obtenerColumnasDelTablero();
+        int filaInicioAliados = filas / 2;
+
+        Tablero tablero = new Tablero(filas, columnas);
+        Campeon campeon;
+
+        for (int i = filaInicioAliados; i < filas; i++)
+        {
+            for (int j = 0; j < columnas; j++)
+            {
+                campeon = ejercito.obtenerDelTablero(i, j);
+                if (campeon != null)
+                    tablero.colocar(i, j, campeon);
+            }
+        }
+
+        new FabricaEnemigos().colocarEnemigos(tablero, numeroCombate, catalogo);
+        return tablero;
+    }
+    
+    /**
+     * Reinicia todos los campeones aliados.
+     * 
+     * @param tablero tablero compartido / de combate.
+     * @param filaInicioAliados fila donde empiezan a estar los campeones aliados.
+     */
+    private static void reiniciarAliados(Tablero tablero, int filaInicioAliados) {
+        Campeon campeon;
+
+        for (int i = filaInicioAliados; i < tablero.obtenerFilas(); i++)
+            for (int j = 0; j < tablero.obtenerColumnas(); j++)
+            {
+                campeon = tablero.obtener(i, j);
+                if (campeon != null)
+                    campeon.reiniciar();
+            }
+    }
+    
+    /**
+     * menú desplegable para las pruebas de la entrega 2. (Desplegable desde el menú principal)
+     * @param ejercito
+     * @param catalogo
+     * @param rng
+     */
+    private static void menuModoPruebas(Ejercito ejercito, Catalogo catalogo, RNG rng) {
+        boolean volver = false;
+
+        while (!volver)
+        {
+            System.out.println("\n--- MODO PRUEBAS E1/E2 ---");
+            System.out.println("1. Ver estado general (E1)");
+            System.out.println("2. Simular combate (E2)");
+            System.out.println("3. Volver al menú principal");
+
+            int opcion = leerEntero("Seleccione una opción: ");
+            if (opcion == 1)
+                mostrarEstadoGeneral(ejercito);
+            else if (opcion == 2)
+            {
+                try {
+                    simularCombate(ejercito, catalogo, rng);
+                } catch (Exception e) {
+                    System.err.println("⚠️ ERROR EN LA SIMULACIÓN: " + e.getMessage());
+                }
+            } else if (opcion == 3)
+                volver = true;
+            else
+                System.out.println("❌ Opción inválida.");
+        }
+    }
 
     // -------------------------------------------------------------------------
     // DESPACHO DEL MENÚ PRINCIPAL
@@ -657,6 +775,8 @@ public class Main {
                 menuObjetos(ejercito);
             else if (opcion == 6) 
                 ejercitoActualizado = menuPersistencia(ejercito, catalogo, rng);
+            else if (opcion == OPCION_MODO_PRUEBAS)
+                menuModoPruebas(ejercito, catalogo, rng);
             else {
                 System.out.println("❌ Opción inválida.");
             }
