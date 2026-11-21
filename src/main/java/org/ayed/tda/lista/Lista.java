@@ -6,6 +6,78 @@ public class Lista<T> {
     private Nodo<T> primero;
     private Nodo<T> ultimo;
     private int cantidadDatos;
+    
+    /**
+     * Insertar Nodo en la lista.
+     * @param nodoAuxiliar
+     * @param nuevoNodo
+     */
+    private void insertarNodo(Nodo<T> nodoAuxiliar, Nodo<T> nuevoNodo)
+    {
+    	// PRIMERO enganchar el nodo anterior al nuevo para no perder la referencia
+		nodoAuxiliar.anterior.siguiente = nuevoNodo;
+		nuevoNodo.anterior = nodoAuxiliar.anterior;
+		
+		// Despues engancho el nuevo al auxiliar
+		nodoAuxiliar.anterior = nuevoNodo;
+		nuevoNodo.siguiente = nodoAuxiliar;
+    }
+    
+    /**
+     * Busca un dato en la lista empezando por la referencia al primero y subiendo sucesivamente con el cursor.
+     * @param indice indice a buscar
+     * @return el nodo buscado
+     */
+    private Nodo<T> buscarMitadInferior(int indice)
+    {
+        Nodo<T> nodoIteracion = this.primero;
+
+        for (int i = 0; i < indice; i++)
+        	nodoIteracion = nodoIteracion.siguiente;
+        
+        return nodoIteracion;
+    }
+    
+    /**
+     * Busca un dato en la lista empezando por la referencia al ultimo y bajando sucesivamente con el cursor.
+     * @param indice indice a buscar
+     * @return el nodo buscado
+     */
+    private Nodo<T> buscarMitadSuperior(int indice)
+    {
+        Nodo<T> nodoIteracion = this.ultimo;
+
+        for (int i = this.cantidadDatos - 1; i > indice; i--)
+        	nodoIteracion = nodoIteracion.anterior;
+        
+        return nodoIteracion;
+    }
+    
+    /**
+     * 	Obtener el nodo en el indice dado
+     * <p>
+     * Método válido solo para el paquete
+     * 
+     * @param indice indice del nodo
+     * @return el nodo en ese indice
+     */
+    Nodo<T> obtenerNodo(int indice) {
+        if (0 > indice || indice > this.cantidadDatos)
+            throw new ExcepcionLista("ERROR: Indice fuera de rango al obtener nodo");
+
+        Nodo<T> nodoResultado = null;
+
+        if (indice < this.cantidadDatos)
+        {
+            if (indice <= this.cantidadDatos / 2)
+                nodoResultado = buscarMitadInferior(indice);
+            else
+                nodoResultado = buscarMitadSuperior(indice);
+        }
+
+        return nodoResultado;
+    }
+    
 
     /**
      * Constructor de Lista.
@@ -31,49 +103,7 @@ public class Lista<T> {
         this.cantidadDatos = lista.cantidadDatos;
     }
     
-    private Nodo<T> buscarMitadInferior(int indice)
-    {
-        Nodo<T> nodoIteracion = this.primero;
 
-        for (int i = 0; i < indice; i++)
-        	nodoIteracion = nodoIteracion.siguiente;
-        
-        return nodoIteracion;
-    }
-    
-    private Nodo<T> buscarMitadSuperior(int indice)
-    {
-        Nodo<T> nodoIteracion = this.ultimo;
-
-        for (int i = this.cantidadDatos - 1; i > indice; i--)
-        	nodoIteracion = nodoIteracion.anterior;
-        
-        return nodoIteracion;
-    }
-    
-    /**
-     * Método válido solo para el paquete
-     * <p>
-     * 	Obtener el nodo en el indice dado
-     * @param indice indice del nodo
-     * @return el nodo en ese indice
-     */
-    Nodo<T> obtenerNodo(int indice) {
-        if (0 > indice || indice > this.cantidadDatos)
-            throw new ExcepcionLista("ERROR: Indice fuera de rango al obtener nodo");
-
-        Nodo<T> nodoResultado = null;
-
-        if (indice < this.cantidadDatos)
-        {
-            if (indice <= this.cantidadDatos / 2)
-                nodoResultado = buscarMitadInferior(indice);
-            else
-                nodoResultado = buscarMitadSuperior(indice);
-        }
-
-        return nodoResultado;
-    }
 
     /**
      * Agrega un dato al final de la lista.
@@ -99,17 +129,7 @@ public class Lista<T> {
     	this.cantidadDatos++;
     }
     
-    private void insertarNodo(Nodo<T> nodoAuxiliar, Nodo<T> nuevoNodo)
-    {
-    	// PRIMERO enganchar el nodo anterior al nuevo para no perder la referencia
-		nodoAuxiliar.anterior.siguiente = nuevoNodo;
-		nuevoNodo.anterior = nodoAuxiliar.anterior;
-		
-		// Despues engancho el nuevo al auxiliar
-		nodoAuxiliar.anterior = nuevoNodo;
-		nuevoNodo.siguiente = nodoAuxiliar;
-    }
-    
+
     /**
      * Agrega un dato a la lista en el índice indicado.
      * <p>

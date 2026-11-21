@@ -8,7 +8,7 @@ import java.util.*;
  * Admite tipo genérico para indicarle el tipo de dato
  * de los vértices. Esto permite agregar datos/comportamiento
  * a los vértices (por ejemplo, si queremos buscar un AEM en
- * un contexto de red social), además de permitir la
+ * un contexto de red social),n
  * implementación del algoritmo A*, donde la heurística se
  * define a partir de los vértices.
  */

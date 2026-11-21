@@ -228,7 +228,7 @@ public class ConsolaCombate {
     		nombreAbreviado = abreviarNombre(campeon.obtenerNombre());
             estrellas = campeon.obtenerEstrellas();
             vida = campeon.obtenerVidaActual();
-            formateado = String.format("| %-3s★%d ♥%4d  ", nombreAbreviado, estrellas, vida);
+            formateado = String.format("| %-3s★%d %4d♥  ", nombreAbreviado, estrellas, vida);
         }
 
         return formateado;

@@ -32,60 +32,6 @@ public class Tienda {
 	private RNG rng;
 	
     /**
-     * Constructor de Tienda con tienda propia.
-     * <p>
-     * La reserva arranca con tantas copias de cada campeón del catálogo como
-     * indique su rareza, y la tienda queda refrescada.
-     *
-     * @param catalogo Catálogo del que salen los campeones ofrecidos.
-     *                 No puede ser nulo.
-     * @param rng      Fuente de aleatoriedad con la que se sortean las ofertas.
-     *                 No puede ser nula.
-     * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
-     */
-    public Tienda(Catalogo catalogo, RNG rng) {
-        if (catalogo == null || rng == null)
-        	throw new IllegalArgumentException("ERROR: Catalogo y/o rng son nulos");
-        
-        this.tienda = new VectorEstatico<>(CAPACIDAD_FIJA);
-        this.reservaCopias = new VectorDinamico<>();
-        
-        for (int i = 0; i < catalogo.obtenerCantidad(); i++)
-        	this.reservaCopias.agregar(new ReservaCopias(catalogo.obtener(i)));
-        
-        this.catalogo = catalogo;
-        this.rng = rng;
-        	
-        refrescar();
-        
-    }
-    
-    /**
-     * Constructor de Tienda con reserva Global.
-     * <p>
-     * La reserva arranca con tantas copias de cada campeón del catálogo como
-     * indique su rareza, y la tienda queda refrescada.
-     *
-     * @param catalogo Catálogo del que salen los campeones ofrecidos.
-     *                 No puede ser nulo.
-     * @param rng      Fuente de aleatoriedad con la que se sortean las ofertas.
-     *                 No puede ser nula.
-     * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
-     */
-    public Tienda(Catalogo catalogo, RNG rng, VectorDinamico<ReservaCopias> reservaGlobal) {
-        if (catalogo == null || rng == null)
-        	throw new IllegalArgumentException("ERROR: Catalogo y/o rng son nulos");
-        
-        this.tienda = new VectorEstatico<>(CAPACIDAD_FIJA);
-        this.reservaCopias = reservaGlobal;
-        this.catalogo = catalogo;
-        this.rng = rng;
-        	
-        refrescar();
-        
-    }
-    
-    /**
      * Busca en la reserva la instancia de ReservaCopias asociada a un Campeon.
      * 
      * @param campeon Campeón a buscar en la reserva.
@@ -159,22 +105,6 @@ public class Tienda {
     }
     
     
-    /**
-     * Limpia la tienda.
-     *
-     */
-    public void limpiarTienda()
-    {
-    	Campeon campeonAux;
-    	
-    	// CAPACIDAD_FIJA = capacidad del vector this.tienda
-    	for (int i = 0; i < CAPACIDAD_FIJA; i++)
-    	{
-    		campeonAux = this.tienda.obtener(i);
-    		if (campeonAux != null)
-    			this.tienda.limpiar(i);
-    	}
-    }
     /**
      * Busqueda secuencial de un elemento generico dentro de un vector de elementos genericos
      * 
@@ -303,8 +233,77 @@ public class Tienda {
     	
     	return campeonesDisponibles;
     }
+	
+    /**
+     * Constructor de Tienda con tienda propia.
+     * <p>
+     * La reserva arranca con tantas copias de cada campeón del catálogo como
+     * indique su rareza, y la tienda queda refrescada.
+     *
+     * @param catalogo Catálogo del que salen los campeones ofrecidos.
+     *                 No puede ser nulo.
+     * @param rng      Fuente de aleatoriedad con la que se sortean las ofertas.
+     *                 No puede ser nula.
+     * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
+     */
+    public Tienda(Catalogo catalogo, RNG rng) {
+        if (catalogo == null || rng == null)
+        	throw new IllegalArgumentException("ERROR: Catalogo y/o rng son nulos");
+        
+        this.tienda = new VectorEstatico<>(CAPACIDAD_FIJA);
+        this.reservaCopias = new VectorDinamico<>();
+        
+        for (int i = 0; i < catalogo.obtenerCantidad(); i++)
+        	this.reservaCopias.agregar(new ReservaCopias(catalogo.obtener(i)));
+        
+        this.catalogo = catalogo;
+        this.rng = rng;
+        	
+        refrescar();
+        
+    }
     
-
+    /**
+     * Constructor de Tienda con reserva Global.
+     * <p>
+     * La reserva arranca con tantas copias de cada campeón del catálogo como
+     * indique su rareza, y la tienda queda refrescada.
+     *
+     * @param catalogo Catálogo del que salen los campeones ofrecidos.
+     *                 No puede ser nulo.
+     * @param rng      Fuente de aleatoriedad con la que se sortean las ofertas.
+     *                 No puede ser nula.
+     * @throws IllegalArgumentException si el catálogo o la fuente de aleatoriedad son nulos.
+     */
+    public Tienda(Catalogo catalogo, RNG rng, VectorDinamico<ReservaCopias> reservaGlobal) {
+        if (catalogo == null || rng == null)
+        	throw new IllegalArgumentException("ERROR: Catalogo y/o rng son nulos");
+        
+        this.tienda = new VectorEstatico<>(CAPACIDAD_FIJA);
+        this.reservaCopias = reservaGlobal;
+        this.catalogo = catalogo;
+        this.rng = rng;
+        	
+        refrescar();
+        
+    }
+    
+    /**
+     * Limpia la tienda.
+     *
+     */
+    public void limpiarTienda()
+    {
+    	Campeon campeonAux;
+    	
+    	// CAPACIDAD_FIJA = capacidad del vector this.tienda
+    	for (int i = 0; i < CAPACIDAD_FIJA; i++)
+    	{
+    		campeonAux = this.tienda.obtener(i);
+    		if (campeonAux != null)
+    			this.tienda.limpiar(i);
+    	}
+    }
     
     /**
      * Vuelve a sortear los campeones que la tienda ofrece.

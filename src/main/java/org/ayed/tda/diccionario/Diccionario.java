@@ -21,8 +21,7 @@ import org.ayed.tda.vector.VectorEstatico;
  */
 public class Diccionario<C, V> {
     private VectorEstatico<Lista<Tupla<C, V>>> datos;
-    // Completar con un valor apropiado según la teoría.
-    private static final double FACTOR_DEFAULT = 0;
+    private static final double FACTOR_DEFAULT = 0.8;
     private double factorDeCarga;
     private int tamanioTabla;
     private int cantidadDatos;
@@ -50,20 +49,147 @@ public class Diccionario<C, V> {
     private int obtenerIndice(C clave) {
         return hashear(clave) % tamanioTabla;
     }
+    
+    private int obtenerIndiceNormalizado(C clave, int tamanio) {
+        int indice = hashear(clave) % tamanio;
+        if (indice < 0)
+            indice = indice + tamanio;
+        return indice;
+    }
+
+    private int obtenerIndiceNormalizado(C clave) {
+        return obtenerIndiceNormalizado(clave, this.tamanioTabla);
+    }
 
     /**
+     * Retorna true si el numero recibido por parametro es primo, false de lo contrario.
+     * @param numero numero a evaluar
+     * @return true o false.
+     */
+    private boolean esPrimo(int numero)
+    {
+    	boolean esPrimo = true;
+    	int i = 2;
+    	while (i < numero && esPrimo)
+    	{
+    		if (numero % i == 0)
+    			esPrimo = false;
+    		i++;
+    	}
+    	
+    	return esPrimo;
+    }
+    
+    /**
+     * Devuelve el proximo primo del numero "division"
+     * @param division
+     * @return
+     */
+    private int proximoPrimo(double division)
+    {
+    	int proximoPrimo = 0;
+    	int divisionEntera = 0;
+    	boolean primoEncontrado = false;
+    	if (division > 2)
+    	{
+    		divisionEntera = ((int) division) + 1; // (int) 2.5 = 2 + 1 = 3.
+    		while (!primoEncontrado && divisionEntera < 100000)
+	    	{
+	    		if (esPrimo(divisionEntera))
+	    		{
+	    			primoEncontrado = true;
+	    			proximoPrimo = divisionEntera;
+	    		}
+	    		divisionEntera++;
+	    	}
+   		
+    	} else if (division == 2)
+    		proximoPrimo = 3;
+    	
+    	return proximoPrimo;
+    }
+    /**
      * Calcula el tamaño de la tabla.
-     * Debe ser el primer número primo que permita guardar
+     * Debe ser el primer número primo (mayor dispersion) que permita guardar
      * la cantidad de datos deseada, según el factor de
      * carga a utilizar.
      *
-     * @param tamanio Cantidad de datos a guardar.
+     * @param tamanio Cantidad de datos a guardar. NO puede ser negativo.
      *                Ya validado.
      * @return el tamaño de la tabla.
      */
     private int calcularTamanioTabla(int tamanio) {
-        // TODO: Completar.
-        return 0;
+        double division = tamanio / this.factorDeCarga;
+        int tamanioTabla = Math.max(3, proximoPrimo(division));
+    	return tamanioTabla;
+    }
+    
+    /**
+     * Recorrer el vector Estatico datos e inicializar sus listas.
+     * Lista<Tupla<C, V>>
+     */
+    private void inicializarListas() {
+    	for (int i = 0; i < tamanioTabla; i++) {
+            this.datos.asignar(i, new Lista<>());
+        }
+
+    }
+    
+    /**
+     * Busca en una lista de tuplas la clave indicada. Si la encuentra, devuelve el indice.
+     * Si no la encuentra, devuelve -1.
+     * 
+     * @param lista Lista donde buscar
+     * @param clave a buscar
+     * @return posicion de la lista o -1 si no la encontró.
+     */
+    private int obtenerIndiceLista(Lista<Tupla<C, V>> lista, C clave) {
+    	int indiceLista = -1;
+    	boolean encontrado = false;
+    	int i = 0;
+    	Tupla<C, V> tuplaAux = null;
+    	while (i < lista.tamanio() && !encontrado)
+    	{
+    		tuplaAux = lista.dato(i);
+    		if (tuplaAux.clave().equals(clave))
+    		{
+    			encontrado = true;
+    			indiceLista = i;
+    		}
+    		i++;
+    	}
+    	
+    	return indiceLista;
+    }
+    
+    /**
+     * Redimensiona el diccionario cuando cantidadDatos + 1 supera al tamanio del a tabla.
+     * Crea una tabla nueva, se reinsertan todos los pares con el nuevo modulo.
+     */
+    private void redimensionar() {
+    	int nuevoTamanio = proximoPrimo(this.tamanioTabla * 2);
+        VectorEstatico<Lista<Tupla<C, V>>> nuevaTabla = new VectorEstatico<>(nuevoTamanio);
+        Lista<Tupla<C, V>> listaIndice;
+        Tupla<C, V> tuplaAux;
+        int nuevoIndice;
+        for (int i = 0; i < nuevoTamanio; i++) 
+            nuevaTabla.asignar(i, new Lista<>());
+        
+
+        for (int i = 0; i < this.tamanioTabla; i++)
+        {
+            listaIndice = this.datos.obtener(i);
+
+            for (int j = 0; j < listaIndice.tamanio(); j++)
+            {
+                tuplaAux = listaIndice.dato(j);
+                nuevoIndice = obtenerIndiceNormalizado(tuplaAux.clave(), nuevoTamanio);
+                nuevaTabla.obtener(nuevoIndice).agregar(tuplaAux);
+            }
+        }
+
+        datos = nuevaTabla;
+        tamanioTabla = nuevoTamanio;
     }
 
     /**
@@ -81,7 +207,21 @@ public class Diccionario<C, V> {
      *                              de carga no es válido.
      */
     public Diccionario(int tamanio, double factorDeCarga) {
-        // TODO: Completar.
+    	 if (tamanio < 0)
+    		 throw new ExcepcionDiccionario("ERROR: El tamaño no puede ser negativo.");
+    	 if (factorDeCarga <= 0 || factorDeCarga > 1) 
+    		 throw new ExcepcionDiccionario("ERROR: El factor de carga debe ser mayor a 0 y menor o igual a 1.");
+    	    
+    	 this.factorDeCarga = factorDeCarga;
+    	 if (tamanio > 2)
+    		 this.tamanioTabla = calcularTamanioTabla(tamanio); // Garantiza un minimo (3)
+    	 else
+    		 this.tamanioTabla = 3;
+    	 
+    	 this.cantidadDatos = 0;
+    	 this.datos = new VectorEstatico<>(tamanioTabla);
+
+    	 inicializarListas();
     }
 
     /**
@@ -103,12 +243,25 @@ public class Diccionario<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public Diccionario(Diccionario<C, V> diccionario) {
+    	if (diccionario == null)
+    		throw new ExcepcionDiccionario("ERROR: El diccionario a copiar es null");
+    	
         this.factorDeCarga = diccionario.factorDeCarga;
         this.tamanioTabla = diccionario.tamanioTabla;
         datos = new VectorEstatico<>(tamanioTabla);
-        for (int i = 0; i < tamanioTabla; i++) {
-            datos.asignar(i, new Lista<>(diccionario.datos.obtener(i)));
+        
+        Lista<Tupla<C, V>> copia;
+        Lista<Tupla<C, V>> original;
+        for (int i = 0; i < tamanioTabla; i++)
+        {
+            copia = new Lista<>();
+            original = diccionario.datos.obtener(i);
+            for (int j = 0; j < original.tamanio(); j++)
+                copia.agregar(original.dato(j));
+            
+            datos.asignar(i, copia);
         }
+
         cantidadDatos = diccionario.cantidadDatos;
     }
 
@@ -123,25 +276,66 @@ public class Diccionario<C, V> {
      * anterior, devuelve null.
      */
     public V agregar(C clave, V valor) {
-        // TODO: Completar.
-        return (V) new Object();
+        V valorAnterior = null;
+    	int indiceClave = obtenerIndiceNormalizado(clave);
+    	int indiceLista;
+    	Tupla<C, V> tuplaNueva = new Tupla<>(clave, valor);
+    	Lista<Tupla<C,V>> listaIndice = this.datos.obtener(indiceClave);
+    	
+    	// Busca el valor por la clave hasheada
+    	indiceLista = obtenerIndiceLista(listaIndice, clave); 
+    	
+    	if (indiceLista == -1)
+    	{
+    		if (this.cantidadDatos + 1 > this.tamanioTabla * this.factorDeCarga)
+    		{
+    			redimensionar();
+    			indiceClave = obtenerIndiceNormalizado(clave);
+    			listaIndice = this.datos.obtener(indiceClave);
+    		}
+    		listaIndice.agregar(tuplaNueva);
+    		this.cantidadDatos++;
+    	}
+    	else
+    	{
+    		valorAnterior = listaIndice.eliminar(indiceLista).valor();
+    		listaIndice.agregar(tuplaNueva);
+    	}
+        return valorAnterior;
     }
 
     /**
      * Elimina un mapeo {clave, valor} del diccionario,
      * si existe. Si no existe, el diccionario queda en
      * el mismo estado.
-     * <p>
-     * NOTA: Para eliminar nodos interiores, se utiliza
-     * el sucesor inmediato.
+     * 
      *
      * @param clave Clave a eliminar.
      * @return el valor eliminado. Si no se eliminó
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+    	int indiceClave = obtenerIndiceNormalizado(clave);
+    	boolean encontrado = false;
+    	
+    	Lista<Tupla<C, V>> listaIndice = this.datos.obtener(indiceClave);
+    	Iterador<Tupla<C, V>> cursor = listaIndice.iterador();
+    	Tupla<C, V> datoAux;
+    	V valorEliminado = null;
+    	
+    	while (cursor.haySiguiente() && !encontrado)
+    	{
+    		datoAux = cursor.dato();
+    		if (datoAux.clave().equals(clave))
+    		{
+    			datoAux = cursor.eliminar();
+    			valorEliminado = datoAux.valor();
+    			encontrado = true;
+    			this.cantidadDatos--;
+    		} else
+    			cursor.siguiente();
+    	}
+        return valorEliminado;
     }
 
     /**
@@ -153,8 +347,25 @@ public class Diccionario<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // TODO: Completar.
-        return (V) new Object();
+    	V valorExistente = null;
+    	boolean encontrado = false;
+    	int indiceLista = obtenerIndiceNormalizado(clave);
+    	
+    	Lista<Tupla<C, V>> listaIndice = this.datos.obtener(indiceLista);
+    	Iterador<Tupla<C, V>> cursor = listaIndice.iterador();
+    	Tupla<C, V> datoAux;
+    	
+    	while (cursor.haySiguiente() && !encontrado)
+    	{
+    		datoAux = cursor.dato();
+    		if (datoAux.clave().equals(clave))
+    		{
+    			valorExistente = datoAux.valor();
+    			encontrado = true;
+    		} else
+    			cursor.siguiente();
+    	}
+        return valorExistente;
     }
 
     /**
@@ -163,8 +374,7 @@ public class Diccionario<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -173,8 +383,7 @@ public class Diccionario<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return true;
+        return (this.cantidadDatos == 0);
     }
 
     /**

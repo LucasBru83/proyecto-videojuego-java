@@ -9,76 +9,7 @@ import org.ayed.tft.Estadistica;
  */
 public class SerializadorObjetos {
     private final Combinador combinador;
-
-    /**
-     * Constructor del Serializador de Objetos con las combinaciones posibles
-     * @param combinador
-     */
-    public SerializadorObjetos(Combinador combinador) {
-        if (combinador == null)
-            throw new IllegalArgumentException("ERROR: combinador nulo");
-        this.combinador = combinador;
-    }
-
-    /**
-     * Funcion principal de Serializar:
-     * Recibe el objeto y, segun el tipo de objeto guardado: (Componente u Objeto)
-     * delega las serializaciones correspondientes a cada uno.
-     * @param objeto objeto a serializar
-     * @return el string correspondiente a cada tipo.
-     * @throws IllegalArgumentException si el objeto a serializar es null (Fallo interno)
-     * 		   IllegalArgumentException si el objeto es de un tipo erroneo. (Fallo interno)
-     */
-    public String serializar(Objeto objeto) {
-        if (objeto == null)
-            throw new IllegalArgumentException("ERROR: objeto nulo al serializar");
-        
-        String objetoSerializado = "NINGUNO";
-
-        if (objeto instanceof ComponentesObjeto)
-        	objetoSerializado = serializarCombinado((ComponentesObjeto) objeto);
-
-        else if (objeto instanceof Componente)
-            objetoSerializado = serializarComponente((Componente) objeto);
-        else
-        	throw new IllegalArgumentException("ERROR: tipo de objeto no serializable");
-        
-        return objetoSerializado;
-    }
-
-    /**
-     * Recibe un string serializado y devuelve el objeto que corresponda:
-     * 
-     * Componente: 
-     * 	C:Espada:DANIO:10
-     * 
-     * Objeto:
-     * 	O:Filo de Maná:Espada:DANIO:10:Lágrimas:MANA_POR_ATAQUE:2
-     * 
-     * 
-     * @param serializado string formateado
-     * @return el objeto al que pertenece el string o null si falla por algun motivo la serializacion
-     */
-    public Objeto deserializar(String serializado) {
-    	Objeto objetoResultante = null;
-    	
-    	if (serializado != null && !serializado.isBlank() && !serializado.equals("NINGUNO"))
-    	{
-    		// Serializar Componente
-	        if (serializado.startsWith("C:"))
-	        	objetoResultante = deserializarComponente(serializado);
-	        
-	        // Serializar Objeto
-	        else if (serializado.startsWith("O:"))
-	        	objetoResultante = deserializarCombinado(serializado);
-	        
-	        // Formato viejo || formato del archivo combinaciones.txt
-	        else
-	        	objetoResultante = deserializarComponenteCombinaciones(serializado);
-    	}
-        return objetoResultante;
-    }
-
+    
     /**
      * Convierte el objeto Componente en un String
      * Formato: C:NOMBRE_COMPONENTE:ESTADISTICA_BONIFICADA:BONIFICACION
@@ -193,6 +124,11 @@ public class SerializadorObjetos {
 
     }
     
+    /**
+     * Convierte el string serializado en un componente desde el formato del archivo Combinaciones.txt
+     * @param serializado Componente serializado NOMBRE:ESTADISTICA:BONIFICACION
+     * @return el componente equivalente
+     */
     private Componente deserializarComponenteCombinaciones(String serializado) {
     	final int NOMBRE_COMPONENTE = 0;
     	final int ESTADISTICA_COMPONENTE = 1;
@@ -214,4 +150,75 @@ public class SerializadorObjetos {
     	return componenteResultante;
 
     }
+
+    /**
+     * Constructor del Serializador de Objetos con las combinaciones posibles
+     * @param combinador
+     */
+    public SerializadorObjetos(Combinador combinador) {
+        if (combinador == null)
+            throw new IllegalArgumentException("ERROR: combinador nulo");
+        this.combinador = combinador;
+    }
+
+    /**
+     * Funcion principal de Serializar:
+     * Recibe el objeto y, segun el tipo de objeto guardado: (Componente u Objeto)
+     * delega las serializaciones correspondientes a cada uno.
+     * @param objeto objeto a serializar
+     * @return el string correspondiente a cada tipo.
+     * @throws IllegalArgumentException si el objeto a serializar es null (Fallo interno)
+     * 		   IllegalArgumentException si el objeto es de un tipo erroneo. (Fallo interno)
+     */
+    public String serializar(Objeto objeto) {
+        if (objeto == null)
+            throw new IllegalArgumentException("ERROR: objeto nulo al serializar");
+        
+        String objetoSerializado = "NINGUNO";
+
+        if (objeto instanceof ComponentesObjeto)
+        	objetoSerializado = serializarCombinado((ComponentesObjeto) objeto);
+
+        else if (objeto instanceof Componente)
+            objetoSerializado = serializarComponente((Componente) objeto);
+        else
+        	throw new IllegalArgumentException("ERROR: tipo de objeto no serializable");
+        
+        return objetoSerializado;
+    }
+
+    /**
+     * Recibe un string serializado y devuelve el objeto que corresponda:
+     * 
+     * Componente: 
+     * 	C:Espada:DANIO:10
+     * 
+     * Objeto:
+     * 	O:Filo de Maná:Espada:DANIO:10:Lágrimas:MANA_POR_ATAQUE:2
+     * 
+     * 
+     * @param serializado string formateado
+     * @return el objeto al que pertenece el string o null si falla por algun motivo la serializacion
+     */
+    public Objeto deserializar(String serializado) {
+    	Objeto objetoResultante = null;
+    	
+    	if (serializado != null && !serializado.isBlank() && !serializado.equals("NINGUNO"))
+    	{
+    		// Serializar Componente
+	        if (serializado.startsWith("C:"))
+	        	objetoResultante = deserializarComponente(serializado);
+	        
+	        // Serializar Objeto
+	        else if (serializado.startsWith("O:"))
+	        	objetoResultante = deserializarCombinado(serializado);
+	        
+	        // Formato viejo || formato del archivo combinaciones.txt
+	        else
+	        	objetoResultante = deserializarComponenteCombinaciones(serializado);
+    	}
+        return objetoResultante;
+    }
+
+
 }

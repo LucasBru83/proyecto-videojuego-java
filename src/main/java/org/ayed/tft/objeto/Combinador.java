@@ -20,6 +20,75 @@ import java.util.Scanner;
  */
 public class Combinador {
 	private DiccionarioOrdenado<ClaveCombinacion, Objeto> combinaciones;
+	
+    /**
+     * Comparacion entre Componentes mas detallada que Componente.equals(otro)
+     * 
+     * @param uno primer componente
+     * @param otro segundo componente a evaluar
+     * @return 0 si uno == otro, != 0 si se llaman igual pero no afectan la misma bonif. (Detectar inconsistencias)
+     * 
+     */
+    private static int compararComponentes(Componente uno, Componente otro) {
+        int comparacion = Integer.signum(uno.obtenerNombre().compareTo(otro.obtenerNombre())); // -1 0 1
+
+        Estadistica[] valores = Estadistica.values();
+        int i = 0;
+
+        while (comparacion == 0 && i < valores.length) {
+            comparacion = Integer.signum(Integer.compare(uno.obtenerBonificacion(valores[i]), otro.obtenerBonificacion(valores[i])));
+            i++;
+        }
+
+        return comparacion;
+    }
+    
+    /**
+     * Procesa línea por línea el archivo de configuración de combinaciones.
+     *
+     * @param archivo    Archivo abierto para lectura.
+     * @param combinador Combinador donde se agregan las combinaciones leídas.
+     */
+    private static void procesarArchivo(FileReader archivo, Combinador combinador, SerializadorObjetos serializador) {
+        final String SECCION_COMBINACIONES = "[COMBINACIONES]";
+        final int PARTE_COMPONENTE_A = 0;
+        final int PARTE_COMPONENTE_B = 1;
+        final int PARTE_NOMBRE_RESULTANTE = 2;
+        final int PARTES_POR_COMBINACION = 3;
+
+        String seccionActual = "";
+        String linea;
+        String[] partes;
+
+        Scanner scanner = new Scanner(archivo);
+        		
+        while (scanner.hasNextLine())
+        {
+        	linea = scanner.nextLine().trim();
+
+            if (!linea.isEmpty())
+            {
+               if (linea.startsWith("[") && linea.endsWith("]"))
+               {
+            	   seccionActual = linea;
+               } else if (seccionActual.compareTo(SECCION_COMBINACIONES) == 0)
+               {
+            	   partes = linea.split(",");
+
+            	   if (partes.length == PARTES_POR_COMBINACION)
+            	   {
+            		   combinador.agregar(
+            				   (Componente) serializador.deserializar(partes[PARTE_COMPONENTE_A]),
+            				   (Componente) serializador.deserializar(partes[PARTE_COMPONENTE_B]),
+            				   partes[PARTE_NOMBRE_RESULTANTE].trim());
+            	   }
+               	}
+            }
+        }
+        scanner.close();
+        
+    }
+	
     /**
      * Constructor de Combinador.
      * <p>
@@ -70,52 +139,6 @@ public class Combinador {
     	}
 
         return combinador;
-    }
-
-    /**
-     * Procesa línea por línea el archivo de configuración de combinaciones.
-     *
-     * @param archivo    Archivo abierto para lectura.
-     * @param combinador Combinador donde se agregan las combinaciones leídas.
-     */
-    private static void procesarArchivo(FileReader archivo, Combinador combinador, SerializadorObjetos serializador) {
-        final String SECCION_COMBINACIONES = "[COMBINACIONES]";
-        final int PARTE_COMPONENTE_A = 0;
-        final int PARTE_COMPONENTE_B = 1;
-        final int PARTE_NOMBRE_RESULTANTE = 2;
-        final int PARTES_POR_COMBINACION = 3;
-
-        String seccionActual = "";
-        String linea;
-        String[] partes;
-
-        Scanner scanner = new Scanner(archivo);
-        		
-        while (scanner.hasNextLine())
-        {
-        	linea = scanner.nextLine().trim();
-
-            if (!linea.isEmpty())
-            {
-               if (linea.startsWith("[") && linea.endsWith("]"))
-               {
-            	   seccionActual = linea;
-               } else if (seccionActual.compareTo(SECCION_COMBINACIONES) == 0)
-               {
-            	   partes = linea.split(",");
-
-            	   if (partes.length == PARTES_POR_COMBINACION)
-            	   {
-            		   combinador.agregar(
-            				   (Componente) serializador.deserializar(partes[PARTE_COMPONENTE_A]),
-            				   (Componente) serializador.deserializar(partes[PARTE_COMPONENTE_B]),
-            				   partes[PARTE_NOMBRE_RESULTANTE].trim());
-            	   }
-               	}
-            }
-        }
-        scanner.close();
-        
     }
 
     
@@ -266,30 +289,7 @@ public class Combinador {
     	}
     }
 
-    /**
-     * Comparacion entre Componentes mas detallada que Componente.equals(otro)
-     * 
-     * @param uno primer componente
-     * @param otro segundo componente a evaluar
-     * @return 0 si uno == otro, 0 > return si uno < otro y 0 < si uno > otro
-     * 
-     */
-    private static int compararComponentes(Componente uno, Componente otro) {
-        int comparacion = Integer.signum(
-                uno.obtenerNombre().compareTo(otro.obtenerNombre())); // -1 0 1
 
-        Estadistica[] valores = Estadistica.values();
-        int i = 0;
-
-        while (comparacion == 0 && i < valores.length) {
-            comparacion = Integer.signum(Integer.compare(
-                    uno.obtenerBonificacion(valores[i]),
-                    otro.obtenerBonificacion(valores[i])));
-            i++;
-        }
-
-        return comparacion;
-    }
     
     /**
      * Clase auxiliar de un objeto Combinado el cual guarda su nombre resultante
