@@ -1,0 +1,36 @@
+From f731e333d5b6bd468e4ce84247b2bf2219b22ae9 Mon Sep 17 00:00:00 2001
+From: RDJulian <jruizd@fi.uba.ar>
+Date: Sun, 22 Nov 2026 22:22:14 +0000
+Subject: [PATCH] fix: el ganador de Combate se verifica por referencia, no por
+ celda
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/test/java/org/ayed/tft/combate/CombateTest.java | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/test/java/org/ayed/tft/combate/CombateTest.java b/src/test/java/org/ayed/tft/combate/CombateTest.java
+index 7010a03..182e085 100644
+--- a/src/test/java/org/ayed/tft/combate/CombateTest.java
++++ b/src/test/java/org/ayed/tft/combate/CombateTest.java
+@@ -98,14 +98,15 @@ class CombateTest {
+ 
+     @Test
+     void El_bando_ganador_debe_conservar_campeones_vivos() {
+-        tablero.colocar(FILA_ALIADA, 0, fuerte("Aliado"));
++        Campeon aliado = fuerte("Aliado");
+         Campeon enemigo = debil("Enemigo");
++        tablero.colocar(FILA_ALIADA, 0, aliado);
+         tablero.colocar(FILA_ENEMIGA, 0, enemigo);
+ 
+         resolver(new Combate(tablero, new RNGFijo(), CICLOS_DE_SOBRA));
+ 
+         assertFalse(enemigo.estaVivo(), "El bando perdedor se queda sin campeones vivos.");
+-        assertTrue(tablero.obtener(FILA_ALIADA, 0).estaVivo());
++        assertTrue(aliado.estaVivo(), "El bando ganador conserva campeones vivos.");
+     }
+ 
+     @Test
+-- 
+2.53.0
+
