@@ -704,8 +704,8 @@ public class Main {
      * @param ejercito
      * @param rutaArchivo
      */
-    private static void ejecutarGuardado(Ejercito ejercito, String rutaArchivo) {
-        ejercito.guardar(rutaArchivo);
+    private static void ejecutarGuardado(Ejercito ejercito, String rutaArchivo, Combinador combinador) {
+        ejercito.guardar(rutaArchivo, combinador);
         System.out.println("💾 Partida guardada exitosamente en: " + rutaArchivo);
     }
 
@@ -715,11 +715,11 @@ public class Main {
      * @param catalogo
      * @param rng
      * @param rutaArchivo
-     * @return
+     * @return el ejercito cargado o el ejercito actual si falla al cargar. (Operacion atomica)
      */
-    private static Ejercito ejecutarCarga(Ejercito ejercitoActual, Catalogo catalogo, RNG rng, String rutaArchivo) {
+    private static Ejercito ejecutarCarga(Ejercito ejercitoActual, Catalogo catalogo, RNG rng, String rutaArchivo, Combinador combinador) {
         Ejercito resultado = ejercitoActual;
-        Ejercito cargado = Ejercito.cargar(rutaArchivo, catalogo, rng);
+        Ejercito cargado = Ejercito.cargar(rutaArchivo, catalogo, rng, combinador);
         if (cargado != null)
         {
             resultado = cargado;
@@ -730,7 +730,14 @@ public class Main {
         return resultado;
     }
 
-    private static Ejercito menuPersistencia(Ejercito ejercito, Catalogo catalogo, RNG rng) {
+    /**
+     * Menu para delegar funciones al usuario (Ejercito.cargar y ejercito.guardar).
+     * @param ejercito
+     * @param catalogo
+     * @param rng
+     * @return el ejercito cargado o el mismo desde donde se ejecuto el menu si es que falla alguna operacion.
+     */
+    private static Ejercito menuPersistencia(Ejercito ejercito, Catalogo catalogo, RNG rng, Combinador combinador) {
     	Ejercito ejercitoResultado = ejercito;
         boolean volver = false;
         String rutaArchivo = "partida_tft.txt";
@@ -744,9 +751,9 @@ public class Main {
 
             int opcion = leerEntero("Seleccione una opción: ");
             if (opcion == 1) 
-                ejecutarGuardado(ejercito, rutaArchivo);
+                ejecutarGuardado(ejercito, rutaArchivo, combinador);
             else if (opcion == 2)
-            	ejercitoResultado = ejecutarCarga(ejercitoResultado, catalogo, rng, rutaArchivo);
+            	ejercitoResultado = ejecutarCarga(ejercitoResultado, catalogo, rng, rutaArchivo, combinador);
             else if (opcion == 3)
                 volver = true;
             else
@@ -884,7 +891,7 @@ public class Main {
             else if (opcion == 5)
                 menuObjetos(ejercito, combinador);
             else if (opcion == 6)
-                ejercitoActualizado = menuPersistencia(ejercito, catalogo, rng);
+                ejercitoActualizado = menuPersistencia(ejercito, catalogo, rng, combinador);
             else if (opcion == OPCION_MODO_PRUEBAS)
                 menuModoPruebas(ejercito, catalogo, rng);
             else

@@ -10,6 +10,7 @@ import org.ayed.tft.campeon.ObjetosLlenosException;
 import org.ayed.tft.objeto.Combinador;
 import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.objeto.Objeto;
+import org.ayed.tft.objeto.SerializadorObjetos;
 import org.ayed.tft.tablero.EspacioOcupadoException;
 import org.ayed.tft.tablero.Tablero;
 import org.ayed.tft.tienda.CampeonNoEncontradoException;
@@ -788,6 +789,11 @@ public class Ejercito {
  
     }
     
+    /*
+    
+    SERIALIZADORES UTILIZADOS EN ENTREGA 1 YA NO SIRVEN PARA ENTREGA 3
+    
+    
     /**
      * Serializar COMPONENTE para guardar sus estadisticas (entrega1). No sirve para objetos.
      * El méotodo a partir de la entrega 3 queda obsoleto pero lo tengo que dejar porque
@@ -799,7 +805,7 @@ public class Ejercito {
      * 
      * @param objeto objeto a serializar
      * @return objeto String serializado (con sus partes divididas por ":" para un futuro split) o "NINGUNO" si no hay estadistica coincidiente
-     */
+     *
     private String serializarObjeto(Objeto objeto) {
         String estadisticaNombre = "NINGUNO";
         int valor = 0;
@@ -826,6 +832,8 @@ public class Ejercito {
 
         return objeto.obtenerNombre() + ":" + estadisticaNombre + ":" + valor;
     }
+    
+    
 
     /**
      * Lee la cadena serializada, lee cada campo y con cada uno instancia un nuevo componente
@@ -835,7 +843,7 @@ public class Ejercito {
      * 			NOMBRE:estadisticaAfectada:Bonificacion
      * @param objetoSerializado (cadena serializada de los valores de un objeto)
      * @return Instancia de objeto nuevo con los valores cargados
-     */
+     
     private static Objeto deserializarObjeto(String objetoSerializado) {
     	final int SERIAL_NOMBRE = 0;
     	final int SERIAL_ESTADISTICA_BONIFICADA = 1;
@@ -850,8 +858,26 @@ public class Ejercito {
         return new Componente(nombre, estadistica, valor); // Un componente es un objeto
     }
     
+    */
+    
+    
     /**
      * Guarda el estado completo del ejército en un archivo.
+     * <p>
+     * Se conserva por compatibilidad a serializar entrega 1. Delega en la versión con combinador,
+     * usando un combinador vacío si no se dispone de uno.
+     *
+     * @param ruta Ruta del archivo a escribir.
+     * @throws IllegalArgumentException si la ruta es nula o vacía.
+     */
+    public void guardar(String ruta) {
+        guardar(ruta, null);
+    }
+
+    
+    /**
+     * Guarda el estado completo del ejército en un archivo usando la
+     * serialización V.2, que conserva componentes y objetos combinados.
      * <p>
      * Se guarda el oro, el nivel, los campeones del banco y del tablero con sus
      * posiciones, estrellas y objetos equipados, los objetos del inventario y las
@@ -861,9 +887,13 @@ public class Ejercito {
      *             No puede ser nula ni vacía.
      * @throws IllegalArgumentException si la ruta es nula o vacía.
      */
-    public void guardar(String ruta) {
+    public void guardar(String ruta, Combinador combinador) {
     	if (ruta == null || ruta.trim().isEmpty())
             throw new IllegalArgumentException("ERROR: La ruta no puede ser nula ni vacía.");
+    	if (combinador == null)
+    		combinador = new Combinador();
+    	
+    	SerializadorObjetos serializador = new SerializadorObjetos(combinador);
         
     	int copiasRestantes;
     	Campeon campeonBanco = null;
@@ -897,7 +927,9 @@ public class Ejercito {
                 	    if (j > 0) // El primero y ultimo no
                 	        listaObjetos += "|"; // separador entre objetos
                 	    
-                	    listaObjetos += serializarObjeto(campeonBanco.obtenerObjeto(j));
+                	    // listaObjetos += serializarObjeto(campeonBanco.obtenerObjeto(j));
+                	    listaObjetos += serializador.serializar(campeonBanco.obtenerObjeto(j));
+
                 	}
 
                 	// si no tenía objetos equipados
@@ -926,7 +958,9 @@ public class Ejercito {
                             if (k > 0) 
                                 listaObjetos += "|";
                             
-                            listaObjetos += serializarObjeto(campeonTablero.obtenerObjeto(k));
+                            // listaObjetos += serializarObjeto(campeonTablero.obtenerObjeto(k));
+                            listaObjetos += serializador.serializar(campeonTablero.obtenerObjeto(k));
+
                         }
                         
                         if (listaObjetos.isEmpty())
@@ -945,7 +979,8 @@ public class Ejercito {
             {
                 objeto = this.inventarioObjetos.obtener(i);
                 if (objeto != null) 
-                    archivo.write(serializarObjeto(objeto) + "\n");    
+                	archivo.write(serializador.serializar(objeto) + "\n");
+                    // archivo.write(serializarObjeto(objeto) + "\n");    
             }
             
             
@@ -979,7 +1014,9 @@ public class Ejercito {
     	}
     }
     
-    
+    private static void procesarArchivo(FileReader archivo, Ejercito ejercito, Catalogo catalogo) {
+        procesarArchivo(archivo, ejercito, catalogo, new SerializadorObjetos(new Combinador()));
+    }
     
     /**
      * Procesa el archivo con Scanner por lectura línea por línea.
@@ -1015,11 +1052,11 @@ public class Ejercito {
      * @param archivo almacenamiento partida guardada
      * @param ejercito plantilla de Ejercito con valores base
      * @param catalogo de campeones 
-     * @throws 
-     * 			CampeonNoEncontradoException si no hay un campeon en el catalogo con ese nombre
+     * @throws CampeonNoEncontradoException si no hay un campeon en el catalogo con ese nombre
+     * 			
      * 
      */
-    private static void procesarArchivo(FileReader archivo, Ejercito ejercito, Catalogo catalogo) {
+    private static void procesarArchivo(FileReader archivo, Ejercito ejercito, Catalogo catalogo, SerializadorObjetos serializador) {
     	final int VALOR_ORO = 1;
     	final int PARTE_NIVEL = 1;
     	final int PARTE_INDICE_BANCO = 0;
@@ -1124,7 +1161,8 @@ public class Ejercito {
                         for (int j = 0; j < valoresObjetoBanco.length; j++)
                         {
                         	
-                            objetoCargadoBanco = deserializarObjeto(valoresObjetoBanco[j]);
+                            // objetoCargadoBanco = deserializarObjeto(valoresObjetoBanco[j]); formato viejo
+                        	objetoCargadoBanco = serializador.deserializar(valoresObjetoBanco[j]); // nuevo
                             if (objetoCargadoBanco != null) 
                                 campeonActualizadoBanco.equipar(objetoCargadoBanco); 
                         }
@@ -1163,7 +1201,8 @@ public class Ejercito {
                         for (int j = 0; j < valoresObjetoTablero.length; j++)
                         {
                         	
-                            objetoCargadoTablero = deserializarObjeto(valoresObjetoTablero[j]);
+                            // objetoCargadoTablero = deserializarObjeto(valoresObjetoTablero[j]);
+                        	objetoCargadoTablero = serializador.deserializar(valoresObjetoTablero[j]);
                             if (objetoCargadoTablero != null)
                                 campeonActualizadoTablero.equipar(objetoCargadoTablero);
                             
@@ -1175,7 +1214,8 @@ public class Ejercito {
                 }
                 else if (seccionActual.compareTo("[INVENTARIO]") == 0)
                 {
-                    objetoInventario = deserializarObjeto(linea);
+                    // objetoInventario = deserializarObjeto(linea);
+                	objetoInventario = serializador.deserializar(linea);
                     if (objetoInventario != null)
                         ejercito.inventarioObjetos.agregar(objetoInventario);
                     
@@ -1205,27 +1245,47 @@ public class Ejercito {
         
         scanner.close();
     }
+    
+    /**
+     * Reconstruye un ejército a partir de un archivo guardado.
+     * <p>
+     * Se conserva por compatibilidad. Delega en la versión con combinador.
+     * 
+     * Sobrecarga para mantener compatibilidad entrega 1 (solo componentes) con entrega 2 (componentes y objetos).
+     *
+     * @param ruta Ruta del archivo a leer.
+     * @param catalogo Catálogo con el que se resuelven los campeones.
+     * @param rng Fuente de aleatoriedad para la tienda reconstruida.
+     * @return el ejército reconstruido.
+     */
+    public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
+        return cargar(ruta, catalogo, rng, null);
+    }
+
+
 
     /**
      * Reconstruye un ejército a partir de un archivo guardado.
      * plan: Construir una plantilla default y pisar los datos dinamicos.
      *
-     * @param ruta      Ruta del archivo a leer.
-     *                  No puede ser nula ni vacía y debe existir.
+     * @param ruta Ruta del archivo a leer.
+     * 			No puede ser nula ni vacía y debe existir.
      * @param catalogo  Catálogo con el que se resuelven los campeones guardados.
-     *                  No puede ser nulo.
+     *  				No puede ser nulo.
      * @param rng Fuente de aleatoriedad para la tienda reconstruida.
-     *                  No puede ser nula.
+     * 				 No puede ser nula.
      * @return el ejército reconstruido.
-     * @throws IllegalArgumentException     si algún parámetro es nulo, o la ruta es vacía.
-     * @throws ArchivoNoExistenteException  si el archivo no existe o no puede leerse.
+     * @throws IllegalArgumentException		si algún parámetro es nulo, o la ruta es vacía.
+     * @throws ArchivoNoExistenteException	si el archivo no existe o no puede leerse.
      * @throws CampeonNoEncontradoException si el archivo menciona un campeón que no está
      *                                      en el catálogo.
      */
-    public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng) {
+    public static Ejercito cargar(String ruta, Catalogo catalogo, RNG rng, Combinador combinador) {
     	if (ruta == null || ruta.trim().isEmpty() || catalogo == null || rng == null)
             throw new IllegalArgumentException("ERROR: Ningún parámetro puede ser nulo ni la ruta vacía.");
-    	
+    	if (combinador == null)
+    		combinador = new Combinador();
+    	SerializadorObjetos serializador = new SerializadorObjetos(combinador);
 
     	FileReader archivo = null;
     	try {
@@ -1251,7 +1311,7 @@ public class Ejercito {
             tableroDefecto.limpiar();
             
             Ejercito ejercito = new Ejercito(tiendaDefecto, bancoDefecto, tableroDefecto); // Ejercito default
-            procesarArchivo(archivo, ejercito, catalogo); // pisar los datos
+            procesarArchivo(archivo, ejercito, catalogo, serializador); // pisar los datos
             
             archivo.close();
             return ejercito;

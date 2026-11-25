@@ -134,17 +134,23 @@ tipoObjeto = 'C' --> Componente. 'O' --> Objeto combinado por dos componentes.
 [...]
 
 [BANCO]                    -- separador
-0,Blitzcrank,1,C;Espada;DANIO;10|O;Filo de Maná;Espada;DANIO;10;Lagrimas;MANA_POR_ATAQUE;2 -- idxBanco,nombreCampeon,estrellas,objeto1|objeto2|objeto3
+0,Blitzcrank,1,C:Espada:DANIO:10|O:Filo de Maná:Espada:DANIO:10:Lágrimas:MANA_POR_ATAQUE:2 -- idxBanco,nombreCampeon,estrellas,objeto1|objeto2|objeto3
 
 [...]
 
 [INVENTARIO]               -- separador
 C:Espadón:DANIO:15           -- tipo:nombreObjeto:estadisticaAfectada:bonificacion
-O;Filo de Maná;Espada;DANIO;10;Lagrimas;MANA_POR_ATAQUE;2    -- tipo:nombreObjeto:nombre1:estadistica1:bonificacion1:nombre2:estadistica2:bonificacion2
+O:Filo de Maná:Espada:DANIO:10:Lagrimas:MANA_POR_ATAQUE:2    -- tipo:nombreObjeto:nombre1:estadistica1:bonificacion1:nombre2:estadistica2:bonificacion2
 C:Vara Innecesariamente Larga:DANIO:20
 
 [...]
 ```
+Glosario:
+
+- C: es componente.
+- O: es objeto combinado.
+- Los objetos equipados se separan con |.
+- NINGUNO significa sin objetos.
 
 #### Archivo de configuracion
 
