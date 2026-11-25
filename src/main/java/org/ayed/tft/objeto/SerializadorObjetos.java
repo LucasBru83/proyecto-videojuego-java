@@ -89,6 +89,7 @@ public class SerializadorObjetos {
      * @return el objeto combinado
      */
     private Objeto deserializarCombinado(String serializado) {
+    	final int NOMBRE_OBJETO = 1;
     	final int NOMBRE_COMPONENTE_UNO = 2;
     	final int ESTADISTICA_COMPONENTE_UNO = 3;
     	final int BONIFICACION_COMPONENTE_UNO = 4;
@@ -115,13 +116,40 @@ public class SerializadorObjetos {
     		
     		Componente segundoComponente = new Componente(nombreSegundoComponente, estadisticaSegundoComponente, bonificacionSegundoComponente);
     		
-    		objetoResultante = this.combinador.combinar(primerComponente, segundoComponente);
+    		// Nombre del objeto resultante
+    		String nombreObjeto = valoresSerializados[NOMBRE_OBJETO];
+
+    		objetoResultante = reconstruirCombinado(primerComponente, segundoComponente, nombreObjeto);
     		// Lanza error si no hay una combinacion existente para ese par de componentes
 
     	}
     	
     	return objetoResultante;
+    }
+    
+    /**
+     * Reconstruye un objeto combinado priorizando la receta cargada, pero sin depender de ella.
+     * Si la receta no existe o su nombre no coincide con el guardado, se reconstruye
+     * directamente desde los componentes serializados.
+     *
+     * @param primero primer componente guardado.
+     * @param segundo segundo componente guardado.
+     * @param nombreObjeto nombre guardado del objeto.
+     * @return el objeto combinado reconstruido.
+     */
+    private Objeto reconstruirCombinado(Componente primero, Componente segundo, String nombreObjeto) {
+        Objeto combinado = null;
 
+        try {
+            combinado = this.combinador.combinar(primero, segundo);
+        } catch (CombinacionNoEncontradaException e) {
+            combinado = null;
+        }
+
+        if (combinado == null || !nombreObjeto.equals(combinado.obtenerNombre()))
+            combinado = Combinador.crearObjetoCombinado(primero, segundo, nombreObjeto);
+
+        return combinado;
     }
     
     /**

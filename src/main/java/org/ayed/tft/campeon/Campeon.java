@@ -46,7 +46,8 @@ public class Campeon {
     	if (nombre == null ||
     		nombre.isBlank()||
     		rareza == null ||
-    		base == null)
+    		base == null || 
+    		rasgo == null)
     		throw new IllegalArgumentException("ERROR: Constructor de campeon con parametros invalidos.");
     	
     	// Identificador propio del campeon particular.

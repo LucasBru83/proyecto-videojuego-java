@@ -1,10 +1,13 @@
 package org.ayed;
 
+import org.ayed.tda.lista.Lista;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.combate.Combate;
 import org.ayed.tft.combate.EventoCombate;
 import org.ayed.tft.combate.Resultado;
+import org.ayed.tft.sinergia.Rasgo;
+import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.tablero.Tablero;
 
 /**
@@ -42,6 +45,7 @@ public class ConsolaCombate {
         // Motor asincronico sin hilos
         if (resultado == Resultado.EN_CURSO)
         {
+        	imprimirSinergias(combate);
             while (resultado == Resultado.EN_CURSO && !Thread.currentThread().isInterrupted())
             {
                 combate.avanzar();
@@ -295,5 +299,47 @@ public class ConsolaCombate {
     		System.out.print("+--------------");
     	System.out.println();
     }
+    
+    /**
+     * Imprimir por pantalla Seccion sinergias activas
+     * @param combate
+     */
+    private void imprimirSinergias(Combate combate) {
+        System.out.println("============================================================");
+        System.out.println(" SINERGIAS ACTIVAS");
+        System.out.println("============================================================");
+        imprimirBando("ALIADOS", combate.obtenerSinergiasAliadas());
+        imprimirBando("ENEMIGOS", combate.obtenerSinergiasEnemigas());
+    }
+    
+    /**
+     * Formato para imprimir cada bando con sus sinergiasActivas, cantidad aportantes,
+     * bonificacion y a que estadistica afecta.
+     * @param bando bando a imprimir
+     * @param sinergias sinergiasActivas en ese momento de la partida
+     * 			(justo antes del combate y despues de la preparacion).
+     */
+    private void imprimirBando(String bando, Lista<SinergiaActiva> sinergias) {
+        System.out.println(bando + ":");
+        
+        if (sinergias == null || sinergias.vacio()) 
+            System.out.println("  (sin sinergias activas)");
+        else
+        {
+        	SinergiaActiva sinergia = null;
+        	Rasgo rasgo = null;
+        	for (int i = 0; i < sinergias.tamanio(); i++)
+        	{
+        		sinergia = sinergias.dato(i);
+                rasgo = sinergia.obtenerRasgo();
+                
+                System.out.println("  " + rasgo +
+                    " (" + sinergia.obtenerCantidadAportantes() + "): +" +
+                    rasgo.obtenerBonificacion() + " " + rasgo.obtenerEstadistica());
+            }
+        }
+
+    }
+
 
 }

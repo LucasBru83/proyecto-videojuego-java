@@ -13,16 +13,16 @@ public class ComparadorSinergia implements Comparador<SinergiaActiva> {
 	 * Metodo para comparar sinergias segun cantidad de campeones con el mismo rasgo, que hacen la sinergia.
 	 * 
 	 * si la cantidad de aportantes a la primer sinergia es igual a la segunda, se basa en quien esta primero declarado en enum. (ordinal)
-	 * @return  int < 0 si la segunda sinergia tiene mas que la primera.
-	 * 			int > 0 si la primera sinergia tiene mas que la segunda.
+	 * @return  int < 0 si la primera sinergia tiene mas que la segunda.
+	 * 			int > 0 si la segunda sinergia tiene mas que la primera.
 	 * 			
 	 */
     @Override
     public int comparar(SinergiaActiva primeraSinergia, SinergiaActiva segundaSinergia) {
-        int cantidadAportantes = Integer.compare(primeraSinergia.obtenerCantidadAportantes(),
-            segundaSinergia.obtenerCantidadAportantes()); 
+        int cantidadAportantes = Integer.compare(segundaSinergia.obtenerCantidadAportantes(),
+            primeraSinergia.obtenerCantidadAportantes()); 
         
-        if (cantidadAportantes != 0)
+        if (cantidadAportantes == 0)
         	cantidadAportantes = Integer.compare(primeraSinergia.obtenerRasgo().ordinal(),
                     segundaSinergia.obtenerRasgo().ordinal());
         

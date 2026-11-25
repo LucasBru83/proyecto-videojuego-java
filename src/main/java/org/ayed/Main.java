@@ -2,6 +2,7 @@ package org.ayed;
 
 import java.util.Scanner;
 
+import org.ayed.tda.lista.Lista;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.*;
@@ -9,6 +10,9 @@ import org.ayed.tft.combate.Combate;
 import org.ayed.tft.ejercito.*;
 import org.ayed.tft.objeto.*;
 import org.ayed.tft.rng.*;
+import org.ayed.tft.sinergia.CalculadorSinergias;
+import org.ayed.tft.sinergia.Rasgo;
+import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.tablero.*;
 import org.ayed.tft.tienda.*;
 
@@ -17,9 +21,9 @@ public class Main {
 	private static final int OPCION_MODO_PRUEBAS = 7;
 	private static final int OPCION_SALIR = 8;
 	private static final int CICLOS_MAXIMOS_SIMULACION = 1000;
-	ConfiguracionInicial configuracion = new ConfiguracionInicial();
-	Catalogo catalogo = configuracion.obtenerCatalogo();
-	Combinador combinador = configuracion.obtenerCombinador();
+	private static final int COPIAS_INICIALES_POR_COMPONENTE = 2;
+	private static final int ORO_INICIAL = 25;
+	
 
 	/**
 	 * Programa principal en forma de menús desplegables en la consola donde se prueba el comportamiento
@@ -94,36 +98,65 @@ public class Main {
         System.out.println("            INICIALIZANDO SIMULADOR TFT             ");
         System.out.println("====================================================\n");
         int opcion;
-        Catalogo catalogo = inicializarCatalogo();
         RNG rng = new RNGConSemilla(12345L);
         // RNGconSemilla(System.currentTimeMillis()) semilla dinamica (hora actual del sistema en milisegundos)
         
-        Banco banco = new Banco(9);
-        Tablero tablero = new Tablero(8, 8);
-        VectorDinamico<ReservaCopias> reservaGlobal = new VectorDinamico<>();
-        
-        // Llenar la reserva con el catalogo
-        for (int i = 0; i < catalogo.obtenerCantidad() ; i++)
-        	reservaGlobal.agregar(new ReservaCopias(catalogo.obtener(i)));
-        
-        Ejercito ejercito = new Ejercito(new Tienda(catalogo, rng, reservaGlobal), banco, tablero);
-        
-
-        prepararEjercitoInicial(ejercito);
-
-        // Bucle del menu principal
-        boolean salir = false;
-        while (!salir)
+        ConfiguracionInicial configuracion = cargarConfiguracionInicial();
+        if (configuracion != null)
         {
-            mostrarMenuPrincipal();
-            opcion = leerEntero("Seleccione una opción: ");
-            if (opcion == OPCION_SALIR)
-            	salir = true;
-            else
-            	ejercito = procesarOpcionPrincipal(opcion, ejercito, catalogo, rng);
+        	Catalogo catalogo = configuracion.obtenerCatalogo();
+        	Combinador combinador = configuracion.obtenerCombinador();
+            
+            Banco banco = new Banco(9);
+            Tablero tablero = new Tablero(8, 8);
+            VectorDinamico<ReservaCopias> reservaGlobal = new VectorDinamico<>();
+            
+            // Llenar la reserva con el catalogo
+            for (int i = 0; i < catalogo.obtenerCantidad() ; i++)
+            	reservaGlobal.agregar(new ReservaCopias(catalogo.obtener(i)));
+            
+            Ejercito ejercito = new Ejercito(new Tienda(catalogo, rng, reservaGlobal), banco, tablero);
+            
+
+            prepararEjercitoInicial(ejercito, combinador);
+
+            // Bucle del menu principal
+            boolean salir = false;
+            while (!salir)
+            {
+                mostrarMenuPrincipal();
+                opcion = leerEntero("Seleccione una opción: ");
+                if (opcion == OPCION_SALIR)
+                	salir = true;
+                else
+                	ejercito = procesarOpcionPrincipal(opcion, ejercito, catalogo, rng, combinador);
+            }
+
+            System.out.println("\n¡Gracias por jugar! Finalizando simulación...");
+        }
+        else
+        	System.out.println("\n No se puede iniciar el juego sin la configuracion inicial.");
+    	
+    }
+    
+    /**
+     * Auxiliar para cargar la configuracion y salvarse de cargar la partida sin los archivos
+     * de configuracion correspondientes.
+     * @return la configuracion cargada o null para no iniciar la partida hasta que 
+     * 			se carguen los archivos combinaciones_tft.txt y catalogo.txt
+     */
+    private static ConfiguracionInicial cargarConfiguracionInicial() {
+        ConfiguracionInicial configuracion = null;
+
+        try {
+            configuracion = new ConfiguracionInicial();
+        } catch (ArchivoNoExistenteException e) {
+            System.err.println("ERROR: Es necesario combinaciones_txt y catalogo.txt (README.md): " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.err.println("ERROR: Configuración inicial inválida: " + e.getMessage());
         }
 
-        System.out.println("\n¡Gracias por jugar! Finalizando simulación...");
+        return configuracion;
     }
 
     // -------------------------------------------------------------------------
@@ -151,36 +184,28 @@ public class Main {
         return numero;
     }
 
-    /**
-     * crear y hardcodear el catálogo con campeones genéricos
-     * 
-     * @return catalogo inciado
-     */
-    private static Catalogo inicializarCatalogo() {
-        Catalogo catalogo = new Catalogo();
-
-        catalogo.agregar(new Campeon("Garen", Rareza.COMUN, new Estadisticas(650, 60, 1, 1, 80, 10)));
-        catalogo.agregar(new Campeon("Nidalee", Rareza.COMUN, new Estadisticas(500, 50, 3, 1, 60, 10)));
-        catalogo.agregar(new Campeon("Ahri", Rareza.POCO_COMUN, new Estadisticas(550, 45, 4, 1, 100, 15)));
-        catalogo.agregar(new Campeon("Blitzcrank", Rareza.POCO_COMUN, new Estadisticas(800, 55, 1, 1, 120, 20)));
-        catalogo.agregar(new Campeon("Veigar", Rareza.RARA, new Estadisticas(500, 40, 4, 1, 75, 10)));
-        catalogo.agregar(new Campeon("Draven", Rareza.EPICA, new Estadisticas(700, 85, 3, 1, 50, 10)));
-        catalogo.agregar(new Campeon("Yasuo", Rareza.LEGENDARIA, new Estadisticas(950, 90, 1, 1, 40, 10)));
-
-        return catalogo;
-    }
 
     /**
-     * Hardcodeo de objetos
-     * 
-     * @param ejercito ejercito (datos) del jugador
+     * Carga el estado inicial del ejército: oro y componentes definidos
+     * en las recetas de combinación.
+     *
+     * @param ejercito ejército del jugador.
+     * @param combinador combinador con las recetas y componentes cargados.
+     * @throws IllegalArgumentException si el ejército o el combinador son nulos.
      */
-    private static void prepararEjercitoInicial(Ejercito ejercito) {
-    	
-        ejercito.agregarOro(25);
-        ejercito.agregarObjeto(new Componente("Espadón", Estadistica.DANIO, 15));
-        ejercito.agregarObjeto(new Componente("Cinturón de Gigante", Estadistica.VIDA, 150));
-        ejercito.agregarObjeto(new Componente("Vara Innecesariamente Larga", Estadistica.DANIO, 20));
+    private static void prepararEjercitoInicial(Ejercito ejercito, Combinador combinador) {
+        if (ejercito == null || combinador == null)
+            throw new IllegalArgumentException("ERROR: ejercito o combinador nulo al preparar el estado inicial");
+
+        ejercito.agregarOro(ORO_INICIAL);
+
+        VectorDinamico<Componente> componentes = combinador.obtenerComponentes();
+        int i;
+        int copia;
+
+        for (i = 0; i < componentes.tamanio(); i++)
+            for (copia = 0; copia < COPIAS_INICIALES_POR_COMPONENTE; copia++)
+                ejercito.agregarObjeto(componentes.obtener(i));
     }
 
     // -------------------------------------------------------------------------
@@ -319,6 +344,40 @@ public class Main {
         
     }
     
+    /**
+     * Imprime las sinergias activas del ejercito desplegado (aliado) sin modificar.
+     * @param ejercito
+     */
+    private static void imprimirSinergias(Ejercito ejercito) {
+        VectorDinamico<Campeon> desplegados = new VectorDinamico<>();
+        Campeon campeon = null;
+        for (int i = 0; i < ejercito.obtenerFilasDelTablero(); i++)
+            for (int j = 0; j < ejercito.obtenerColumnasDelTablero(); j++)
+            {
+                campeon = ejercito.obtenerDelTablero(i, j);
+                if (campeon != null)
+                    desplegados.agregar(campeon);
+            }
+
+        Lista<SinergiaActiva> activas = CalculadorSinergias.calcular(desplegados).elementos();
+
+        System.out.println("\n--- SINERGIAS DEL EJÉRCITO DESPLEGADO ---");
+        if (activas.vacio()) 
+            System.out.println("  (sin sinergias activas)");
+        else
+        {
+        	for (int i = 0; i < activas.tamanio(); i++)
+            {
+                SinergiaActiva sinergia = activas.dato(i);
+                Rasgo rasgo = sinergia.obtenerRasgo();
+                System.out.println("  " + rasgo +
+                    " (" + sinergia.obtenerCantidadAportantes() + "): +" +
+                    rasgo.obtenerBonificacion() + " " + rasgo.obtenerEstadistica());
+            }
+        }
+
+    }
+    
     
     /**
      * Imprime una lista de los objetos en el inventario
@@ -344,6 +403,7 @@ public class Main {
         imprimirEstadoJugador(ejercito);
         imprimirBanco(ejercito);
         imprimirTablero(ejercito);
+        imprimirSinergias(ejercito);
         imprimirInventario(ejercito);
     }
 
@@ -580,33 +640,83 @@ public class Main {
             System.out.println("✅ Objeto equipado con éxito.");
         }
     }
+    
+    /**
+     * Pide dos índices del inventario y combina los componentes correspondientes.
+     *
+     * @param ejercito ejército del jugador.
+     * @param combinador combinador con las recetas cargadas.
+     */
+    private static void ejecutarCombinarObjetos(Ejercito ejercito, Combinador combinador) {
+        if (ejercito.obtenerCantidadObjetos() < 2)
+            System.out.println("  Necesitás al menos dos objetos en el inventario para combinar.");
+        else
+        {
+        	imprimirInventario(ejercito);
 
-    private static void menuObjetos(Ejercito ejercito) {
+            int indiceA = leerEntero("Índice del primer componente: ");
+            int indiceB = leerEntero("Índice del segundo componente: ");
+            Objeto resultado;
+            try {
+                resultado = ejercito.combinarObjetos(indiceA, indiceB, combinador);
+                System.out.println("✅ Combinación exitosa: " + resultado.obtenerNombre());
+                imprimirInventario(ejercito);
+            } catch (Exception e) {
+                System.out.println("❌ No se pudo combinar: " + e.getMessage());
+            }
+        }
+
+    }
+
+    /**
+     * Menú para pruebas de objetos
+     * @param ejercito ejercito del jugador
+     * @param combinador combinador utilizado
+     */
+    private static void menuObjetos(Ejercito ejercito, Combinador combinador) {
         boolean volver = false;
+
         while (!volver) {
             System.out.println("\n--- INVENTARIO Y EQUIPAMIENTO DE OBJETOS ---");
             System.out.println("1. Equipar Objeto desde el Inventario");
-            System.out.println("2. Volver al menú principal");
+            System.out.println("2. Combinar dos componentes del Inventario");
+            System.out.println("3. Volver al menú principal");
 
             int opcion = leerEntero("Seleccione una opción: ");
+
             if (opcion == 1)
                 ejecutarEquiparObjeto(ejercito);
-            else if (opcion == 2) {
+            else if (opcion == 2)
+                ejecutarCombinarObjetos(ejercito, combinador);
+            else if (opcion == 3)
                 volver = true;
-            } else {
+            else
                 System.out.println("❌ Opción inválida.");
-            }
         }
     }
 
     // -------------------------------------------------------------------------
     // PERSISTENCIA
     // -------------------------------------------------------------------------
+    
+    /**
+     * Llama a ejercito.guardar()
+     * @param ejercito
+     * @param rutaArchivo
+     */
     private static void ejecutarGuardado(Ejercito ejercito, String rutaArchivo) {
         ejercito.guardar(rutaArchivo);
         System.out.println("💾 Partida guardada exitosamente en: " + rutaArchivo);
     }
 
+    /**
+     * Llama a ejercito.cargar() y prepara todo el ejercito a cargar. Si falla, mantener la partida actual.
+     * @param ejercitoActual
+     * @param catalogo
+     * @param rng
+     * @param rutaArchivo
+     * @return
+     */
     private static Ejercito ejecutarCarga(Ejercito ejercitoActual, Catalogo catalogo, RNG rng, String rutaArchivo) {
         Ejercito resultado = ejercitoActual;
         Ejercito cargado = Ejercito.cargar(rutaArchivo, catalogo, rng);
@@ -760,8 +870,8 @@ public class Main {
     // -------------------------------------------------------------------------
     // DESPACHO DEL MENÚ PRINCIPAL
     // -------------------------------------------------------------------------
-    private static Ejercito procesarOpcionPrincipal(int opcion, Ejercito ejercito, Catalogo catalogo, RNG rng) {
-    	Ejercito ejercitoActualizado = ejercito;
+    private static Ejercito procesarOpcionPrincipal(int opcion, Ejercito ejercito, Catalogo catalogo, RNG rng, Combinador combinador) {
+        Ejercito ejercitoActualizado = ejercito;
         try {
             if (opcion == 1)
                 mostrarEstadoGeneral(ejercito);
@@ -771,15 +881,14 @@ public class Main {
                 menuBancoYTablero(ejercito);
             else if (opcion == 4)
                 menuVender(ejercito);
-            else if (opcion == 5) 
-                menuObjetos(ejercito);
-            else if (opcion == 6) 
+            else if (opcion == 5)
+                menuObjetos(ejercito, combinador);
+            else if (opcion == 6)
                 ejercitoActualizado = menuPersistencia(ejercito, catalogo, rng);
             else if (opcion == OPCION_MODO_PRUEBAS)
                 menuModoPruebas(ejercito, catalogo, rng);
-            else {
+            else
                 System.out.println("❌ Opción inválida.");
-            }
         } catch (Exception e) {
             System.err.println("⚠️ ERROR EN OPERACIÓN: " + e.getMessage());
         }

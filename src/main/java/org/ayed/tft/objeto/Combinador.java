@@ -1,6 +1,7 @@
 package org.ayed.tft.objeto;
 
 import org.ayed.tda.diccionario.DiccionarioOrdenado;
+import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tda.comparador.Comparador;
 import org.ayed.tft.*;
 import org.ayed.tft.ejercito.ArchivoNoExistenteException;
@@ -20,6 +21,7 @@ import java.util.Scanner;
  */
 public class Combinador {
 	private DiccionarioOrdenado<ClaveCombinacion, Objeto> combinaciones;
+	private VectorDinamico<Componente> componentes;
 	
     /**
      * Comparacion entre Componentes mas detallada que Componente.equals(otro)
@@ -88,6 +90,27 @@ public class Combinador {
         scanner.close();
         
     }
+    
+    /**
+     * Registra un componente en la lista de componentes conocidos, sin repetirlo.
+     *
+     * @param componente componente a registrar.
+     *                   No puede ser nulo.
+     */
+    private void registrarComponente(Componente componente) {
+        boolean encontrado = false;
+        int i = 0;
+
+        while (i < this.componentes.tamanio() && !encontrado)
+        {
+            if (this.componentes.obtener(i).equals(componente))
+                encontrado = true;
+            i++;
+        }
+
+        if (!encontrado)
+            this.componentes.agregar(componente);
+    }
 	
     /**
      * Constructor de Combinador.
@@ -96,6 +119,7 @@ public class Combinador {
      */
     public Combinador() {
         this.combinaciones = new DiccionarioOrdenado<>(new ComparadorClaveCombinacion());
+        this.componentes = new VectorDinamico<>();
     }
 
     /**
@@ -140,7 +164,21 @@ public class Combinador {
 
         return combinador;
     }
+    
+    /**
+     * Obtiene una copia de los componentes únicos que participan de al menos
+     * una combinación cargada.
+     *
+     * @return un vector nuevo con los componentes.
+     */
+    public VectorDinamico<Componente> obtenerComponentes() {
+        VectorDinamico<Componente> copiaComponentes = new VectorDinamico<>();
 
+        for (int i = 0; i < this.componentes.tamanio(); i++)
+            copiaComponentes.agregar(this.componentes.obtener(i));
+
+        return copiaComponentes;
+    }
     
     /*
      * Deserializa un componente.
@@ -196,6 +234,9 @@ public class Combinador {
         if (nombreResultante.isBlank())
         	throw new IllegalArgumentException("ERROR: el nombre está vacío");
         
+        registrarComponente(primero);
+        registrarComponente(segundo);
+        
         Objeto objeto = new ObjetoCombinado(primero, segundo, nombreResultante);
         
         ClaveCombinacion clave = new ClaveCombinacion(primero, segundo);
@@ -239,6 +280,28 @@ public class Combinador {
 
         return objeto;
     }
+    
+    
+    /**
+     * Reconstruye un objeto combinado con sus componentes y el nombre guardado,
+     * sin depender de que exista una receta cargada.
+     *
+     * @param primero primer componente del objeto.
+     * @param segundo segundo componente del objeto.
+     * @param nombre  nombre con el que se guardó el objeto.
+     * @return el objeto combinado reconstruido.
+     * @throws IllegalArgumentException si algún componente es nulo, o el nombre
+     * 			es nulo o vacío.
+     */
+    public static Objeto crearObjetoCombinado(Componente primero, Componente segundo, String nombre) {
+        if (primero == null || segundo == null)
+            throw new IllegalArgumentException("ERROR: componente nulo al reconstruir un objeto combinado");
+        if (nombre == null || nombre.isBlank())
+            throw new IllegalArgumentException("ERROR: nombre de objeto combinado nulo o vacío");
+
+        return new ObjetoCombinado(primero, segundo, nombre);
+    }
+    
     
     /**
      * Clase privada del metodo para generar una clave a un par A B / B A de componentes.

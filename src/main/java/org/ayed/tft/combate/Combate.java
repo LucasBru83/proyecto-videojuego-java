@@ -1,11 +1,15 @@
 package org.ayed.tft.combate;
 
 import org.ayed.tda.comparador.Comparador;
+import org.ayed.tda.conjunto.ConjuntoOrdenado;
+import org.ayed.tda.lista.Lista;
 import org.ayed.tda.colaPrioridad.ColaPrioridad;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.rng.RNG;
+import org.ayed.tft.sinergia.CalculadorSinergias;
+import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.tablero.BuscadorCamino;
 import org.ayed.tft.tablero.Casilla;
 import org.ayed.tft.tablero.Tablero;
@@ -25,6 +29,8 @@ public class Combate {
 	private ColaPrioridad<Combatiente> colaCombate;
 	private VectorDinamico<Combatiente> campeonesDisponibles;
 	private VectorDinamico<EventoCombate> memoriaCiclos;
+	private ConjuntoOrdenado<SinergiaActiva> sinergiasAliadas;
+	private ConjuntoOrdenado<SinergiaActiva> sinergiasEnemigas;
 	private boolean terminado = false;
 	private int cicloActual;
 	private Resultado resultado;
@@ -37,7 +43,7 @@ public class Combate {
 	// INICIALIZACION DEL COMBATE
     /**
      * Inicializar combate
-     * (Agrega los campeones disponiobles
+     * (Agrega los campeones disponibles)
      */
     private void iniciarColaCombate()
     {
@@ -45,6 +51,26 @@ public class Combate {
     	for (int i = 0; i < cantidadCampeones; i++)
     		this.colaCombate.agregar(this.campeonesDisponibles.obtener(i));
     	
+    }
+    
+    /**
+     * Calcula las sinergias antes de empezar cada combate (si las hay)
+     */
+    private void aplicarSinergias() {
+        VectorDinamico<Campeon> aliados = new VectorDinamico<>();
+        VectorDinamico<Campeon> enemigos = new VectorDinamico<>();
+
+        for (int i = 0; i < this.campeonesDisponibles.tamanio(); i++) {
+            Combatiente combatiente = this.campeonesDisponibles.obtener(i);
+            if (combatiente.esAliado())
+                aliados.agregar(combatiente.obtenerCampeon());
+            else
+                enemigos.agregar(combatiente.obtenerCampeon());
+        }
+
+        // Calcula sinergias por bando. CalculadorSinergias es Static, no es necesario new.
+        this.sinergiasAliadas = CalculadorSinergias.aplicar(aliados);
+        this.sinergiasEnemigas = CalculadorSinergias.aplicar(enemigos);
     }
     
     /**
@@ -308,10 +334,27 @@ public class Combate {
     	this.buscadorCamino = new BuscadorCamino(tablero);
 
     	reiniciarTablero();
+    	aplicarSinergias();
     	iniciarColaCombate();
     }
     
-
+    /**
+     * Obtiene una lista ordenada por cantidad de combatientes aportantes a esa sinergia
+     *  en una Lista<SinergiaActiva> de las sinergias activas aliadas.
+     * @return Lista
+     */
+    public Lista<SinergiaActiva> obtenerSinergiasAliadas() {
+        return this.sinergiasAliadas.elementos();
+    }
+    
+    /**
+     * Obtiene una lista ordenada por cantidad de combatientes aportantes a esa sinergia
+     * en una Lista<SinergiaActva> de las sinergias enemigas activas.
+     * @return Lista
+     */
+    public Lista<SinergiaActiva> obtenerSinergiasEnemigas() {
+        return this.sinergiasEnemigas.elementos();
+    }
     
     /**
      * Obtiene una copia de los eventos ocurridos en el ciclo actual.

@@ -7,6 +7,7 @@ import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.campeon.ObjetosLlenosException;
+import org.ayed.tft.objeto.Combinador;
 import org.ayed.tft.objeto.Componente;
 import org.ayed.tft.objeto.Objeto;
 import org.ayed.tft.tablero.EspacioOcupadoException;
@@ -554,6 +555,59 @@ public class Ejercito {
     	if (objeto == null)
     		throw new IllegalArgumentException("ERROR: objeto es nulo");
     	this.inventarioObjetos.agregar(objeto);
+    }
+    
+    /**
+     * Combina dos componentes del inventario en un único objeto.
+     * <p>
+     * La operación es atómica: primero se resuelve la combinación y recién
+     * después se modifican los índices del inventario. Si la combinación no
+     * existe o algún índice es inválido, el inventario queda intacto.
+     * 
+     * Si no existe la combinacion, Combinador.java lanza la exception.
+     *
+     * @param indiceA posición del primer componente.
+     * @param indiceB posición del segundo componente.
+     * @param combinador combinador con las recetas cargadas.
+     * @return el objeto combinado que queda en el inventario.
+     * @throws IllegalArgumentException si el combinador es nulo, los índices son
+     *			iguales o alguno de los objetos no es un componente.
+     * @throws PosicionInvalidaException si algún índice está fuera de rango.
+     */
+    public Objeto combinarObjetos(int indiceA, int indiceB, Combinador combinador) {
+        if (combinador == null)
+            throw new IllegalArgumentException("ERROR: combinador nulo al combinar objetos");
+
+        if (indiceA == indiceB)
+            throw new IllegalArgumentException("ERROR: no se puede combinar un objeto consigo mismo");
+
+        if (0 > indiceA || indiceA >= this.inventarioObjetos.tamanio())
+            throw new PosicionInvalidaException("ERROR: indiceA fuera de rango en el inventario");
+
+        if (0 > indiceB || indiceB >= this.inventarioObjetos.tamanio())
+            throw new PosicionInvalidaException("ERROR: indiceB fuera de rango en el inventario");
+
+        Objeto objetoA = this.inventarioObjetos.obtener(indiceA);
+        Objeto objetoB = this.inventarioObjetos.obtener(indiceB);
+
+        if (!(objetoA instanceof Componente) || !(objetoB instanceof Componente))
+            throw new IllegalArgumentException("ERROR: solo se pueden combinar componentes");
+
+        Objeto combinado = combinador.combinar((Componente) objetoA, (Componente) objetoB);
+
+        int indiceMayor = indiceA;
+        int indiceMenor = indiceB;
+
+        if (indiceB > indiceA) {
+            indiceMayor = indiceB;
+            indiceMenor = indiceA;
+        }
+
+        this.inventarioObjetos.eliminar(indiceMayor);
+        this.inventarioObjetos.eliminar(indiceMenor);
+        this.inventarioObjetos.agregar(combinado);
+
+        return combinado;
     }
 
     /**

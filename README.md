@@ -165,6 +165,19 @@ Espada:DANIO:10,Arco:CADENCIA:-10,Filo Veloz
 Lágrimas:MANA_POR_ATAQUE:2,Lágrimas:MANA_POR_ATAQUE:2,Bufo Azul
 ```
 -----
+`📄 catalogo.txt`
+
+Cada campeón tiene un rasgo.
+Rasgos válidos: `GUARDIA`, `ASESINO`, `MAGO`.
+
+Ejemplo:
+```text
+Garen,COMUN,650,60,1,1,80,10,GUARDIA
+Ahri,POCO_COMUN,550,45,4,1,100,15,MAGO
+```
+Formato:
+
+campeon,rareza,vida,danio,rango,cadencia,manaMaximo,manaPorAtaque,rasgo
 
 
 
