@@ -2,7 +2,6 @@ package org.ayed.tft.ejercito;
 
 import org.ayed.tda.matriz.Matriz;
 import org.ayed.tda.vector.VectorDinamico;
-import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.campeon.Campeon;
@@ -43,6 +42,8 @@ public class Ejercito {
 	private static final int COLUMNAS_TABLERO = 8;
 	private static final int CAPACIDAD_MAXIMA_BANCO = 9;
 	private static final int COSTO_REFRESCAR_TIENDA = 2;
+	private static final int COMBATE_INICIAL = 1;
+	private static final int COMBATE_MAXIMO = 10;
 	
 	private Tienda tienda;
 	private Banco banco;
@@ -50,6 +51,7 @@ public class Ejercito {
 	private VectorDinamico<Objeto> inventarioObjetos;
 	private int oro;
 	private int nivel;
+	private int combateActual = COMBATE_INICIAL;
 	
 	
     /**
@@ -76,6 +78,7 @@ public class Ejercito {
     	this.inventarioObjetos = new VectorDinamico<>();
     	this.oro = ORO_INICIAL;
     	this.nivel = NIVEL_INICIAL;
+    	this.combateActual = COMBATE_INICIAL;
     }
 
     /**
@@ -907,9 +910,12 @@ public class Ejercito {
     	// Atributos dinamicos del jugador
     	try (FileWriter archivo = new FileWriter(ruta))
     	{
+    		// Combate
+    		
             // Oro y Nivel
             archivo.write("ORO:" + this.oro + "\n");
             archivo.write("NIVEL:" + this.nivel + "\n");
+            archivo.write("COMBATE:" + this.combateActual + "\n");  
             
             // Campeones del Banco 
             archivo.write("[BANCO]\n");
@@ -1022,8 +1028,9 @@ public class Ejercito {
      * Procesa el archivo con Scanner por lectura línea por línea.
      * <p>
      * Ejemplo de como se veria el archivo:
-     * ORO:9
+     * 		ORO:9
 	 *		NIVEL:1
+	 *		COMBATE:1
 	 *		[BANCO]
 	 *		0,Blitzcrank,1,NINGUNO
 	 *		1,Veigar,2,NINGUNO
@@ -1059,6 +1066,7 @@ public class Ejercito {
     private static void procesarArchivo(FileReader archivo, Ejercito ejercito, Catalogo catalogo, SerializadorObjetos serializador) {
     	final int VALOR_ORO = 1;
     	final int PARTE_NIVEL = 1;
+    	final int PARTE_COMBATE = 1;
     	final int PARTE_INDICE_BANCO = 0;
     	final int PARTE_CAMPEON_BANCO = 1;
     	final int PARTE_ESTRELLAS_BANCO = 2;
@@ -1125,7 +1133,11 @@ public class Ejercito {
                 else if (linea.startsWith("NIVEL:"))
                 {
                     ejercito.nivel = Integer.parseInt(linea.split(":")[PARTE_NIVEL]);
-                } 
+                }
+                else if (linea.startsWith("COMBATE:"))
+                {
+                	ejercito.establecerCombateActual(Integer.parseInt(linea.split(":")[PARTE_COMBATE]));
+                }
                 else if (seccionActual.compareTo("[BANCO]") == 0) // indice,nombre,estrellas,lista|de|objetos = partesBanco 
                 {
                     partesBanco = linea.split(","); // Separacion
@@ -1343,5 +1355,54 @@ public class Ejercito {
 		return campeon;
 	}
 	
+	/**
+	 * Obtiene el combate actual.
+	 * @return
+	 */
+	public int obtenerCombateActual() {
+		return this.combateActual;
+	}
+	
+	/**
+	 * Insertar el numero de combate. Sirve para cargar una partida.
+	 * 
+	 * @param combate combate a establecer. No puede ser menor a 1 ni mayor a 10.
+	 * @throws IllegalArgumentException si es menor a 1 o mayor a 10.
+	 */
+	public void establecerCombateActual(int combate) {
+		if (combate < COMBATE_INICIAL || combate > COMBATE_MAXIMO)
+			throw new IllegalArgumentException("ERROR: combate incorrecto a insertar");
+		
+		this.combateActual = combate;
+	}
+	
+	/**
+	 * Reinicia los campeones aliados desplegados en el tablero. 
+	 * Cuando llega a la totalidad de campeones deja de recorrer el tablero.
+	 */
+	public void reiniciarCampeonesDesplegados() {
+		int i = this.tablero.obtenerFilas()/2, j;
+		boolean terminado = false;
+		int campeonesReiniciados = 0;
+		Campeon campeon;
+		while (i < this.tablero.obtenerFilas() && !terminado)
+		{
+			j = 0;
+			while (j < this.tablero.obtenerColumnas() && !terminado)
+			{
+				if (this.tablero.obtenerCantidad() <= campeonesReiniciados)
+					terminado = true;
+				campeon = this.tablero.obtener(i, j);
+				
+				if (campeon != null)
+				{
+					campeon.reiniciar();
+					campeonesReiniciados++;
+				}
+				j++;
+			}
+			i++;
+		}
+	}
 	
 }

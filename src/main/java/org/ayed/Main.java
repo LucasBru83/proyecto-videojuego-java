@@ -7,6 +7,7 @@ import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.*;
 import org.ayed.tft.combate.Combate;
+import org.ayed.tft.combate.Resultado;
 import org.ayed.tft.ejercito.*;
 import org.ayed.tft.objeto.*;
 import org.ayed.tft.rng.*;
@@ -18,11 +19,21 @@ import org.ayed.tft.tienda.*;
 
 public class Main {
 	private static final Scanner SCANNER = new Scanner(System.in);
+	private static final int OPCION_ESTADO_GRAL = 1;
+	private static final int OPCION_TIENDA = 2;
+	private static final int OPCION_BANCO_TABLERO = 3;
+	private static final int OPCION_VENDER = 4;
+	private static final int OPCION_INVENTARIO = 5;
+	private static final int OPCION_PERSISTENCIA = 6;
+	private static final int OPCION_COMBATE = 6;
+	private static final int OPCION_GUARDAR_PARTIDA = 7;
 	private static final int OPCION_MODO_PRUEBAS = 7;
 	private static final int OPCION_SALIR = 8;
+	private static final int OPCION_JUGAR_PARTIDA = 9;
 	private static final int CICLOS_MAXIMOS_SIMULACION = 1000;
 	private static final int COPIAS_INICIALES_POR_COMPONENTE = 2;
 	private static final int ORO_INICIAL = 25;
+	private static final int COMBATES_TOTALES = 10;
 	
 
 	/**
@@ -227,6 +238,7 @@ public class Main {
         System.out.println("6. Guardar / Cargar Partida");
         System.out.println("7. Modo pruebas E1/E2");
         System.out.println("8. Salir");
+        System.out.println("9. Jugar partida completa");
     }
     
     /**
@@ -873,27 +885,149 @@ public class Main {
                 System.out.println("❌ Opción inválida.");
         }
     }
+    
+    // -------------------------------------------------------------------------
+	// PARTIDA COMPLETA (OPCIÓN 9)
+	// -------------------------------------------------------------------------
+	
+	/**
+	 * Juega una partida completa de 10 combates con preparación entre rondas.
+	 * <p>
+	 * Reutiliza los menús de estado, tienda, banco, venta y objetos. Si el jugador
+	 * vuelve al menú principal antes de terminar, la partida se abandona sin
+	 * informar derrota.
+	 *
+	 * @param ejercito ejercito del jugador.
+	 * @param catalogo catalogo de campeones.
+	 * @param rng fuente de aleatoriedad.
+	 * @param combinador combinador con las recetas cargadas.
+	 */
+	 private static void menuPartida(Ejercito ejercito, Catalogo catalogo, RNG rng, Combinador combinador) {
+		 Partida partida = new Partida(catalogo, ejercito, rng, new FabricaEnemigos());
+		 boolean volver = false;
+		 String rutaArchivo = "partida_tft.txt";
+	
+		 while (!volver && !partida.estaTerminada() && partida.obtenerCombateActual() <= COMBATES_TOTALES)
+		 {
+			 System.out.println("[PREPARACION]");
+			 System.out.println("\n--- COMBATE " + partida.obtenerCombateActual() + "/" + COMBATES_TOTALES + " ---");
+	 		 System.out.println("Oro: " + ejercito.obtenerOro() + " | Nivel: " + ejercito.obtenerNivel());
+	 		 System.out.println("1. Ver estado general");
+	 		 System.out.println("2. Tienda");
+	 		 System.out.println("3. Banco y Tablero");
+	 		 System.out.println("4. Vender");
+	 		 System.out.println("5. Inventario y Objetos");
+	 		 System.out.println("6. Combatir combate actual");
+	 		 System.out.println("7. Guardar partida");
+	 		 System.out.println("8. Volver al menú principal");
+	
+	 		 int opcion = leerEntero("Seleccione una opción: ");
+	 		 if (opcion == OPCION_ESTADO_GRAL)
+	 			 mostrarEstadoGeneral(ejercito);
+	 		 else if (opcion == OPCION_TIENDA)
+	 			 menuTienda(ejercito);
+	 		 else if (opcion == OPCION_BANCO_TABLERO)
+	 			 menuBancoYTablero(ejercito);
+	 		 else if (opcion == OPCION_VENDER)
+	 			 menuVender(ejercito);
+	 		 else if (opcion == OPCION_INVENTARIO)
+	 			 menuObjetos(ejercito, combinador);
+	 		 else if (opcion == OPCION_COMBATE)
+	 			 combatirEnPartida(partida, ejercito);
+	 		 else if (opcion == OPCION_GUARDAR_PARTIDA)
+	 			 ejecutarGuardado(ejercito, rutaArchivo, combinador);
+	 		 else if (opcion == OPCION_SALIR)
+	 			 volver = true;
+	 		 else
+	 			 System.out.println("Opción inválida.");
+	 		}
+	
+		 if (partida.estaTerminada())
+		 		informarFinDePartida(partida);
+	 }
+	
+	/**
+	 * Ejecuta el combate actual si hay al menos un campeón desplegado.
+	 *
+	 * @param partida partida en curso.
+	 * @param ejercito ejercito del jugador.
+	 */
+	 private static void combatirEnPartida(Partida partida, Ejercito ejercito) {
+		 if (ejercito.obtenerCantidadCampeonesTablero() == 0)
+			 System.out.println("No hay campeones desplegados. Desplegá al menos uno antes de combatir.");
+		 else
+		 {
+			 try {
+			 		Resultado resultado = partida.ejecutarCombateActual();
+			 		imprimirResultadoCombate(resultado);
+			 	} catch (Exception e) {
+			 		System.err.println("ERROR EN EL COMBATE: " + e.getMessage());
+			 	}
+			 }
+		 }
+	 	
+	
+	 /**
+	  * Informa el resultado de un combate.
+	  *
+	  * @param resultado resultado devuelto por la partida.
+	  */
+	 private static void imprimirResultadoCombate(Resultado resultado) {
+	 	if (resultado == Resultado.GANAN_ALIADOS)
+	 		System.out.println("Resultado: victoria de los aliados.");
+	 	else if (resultado == Resultado.GANAN_ENEMIGOS)
+	 		System.out.println("Resultado: victoria de los enemigos.");
+	 	else if (resultado == Resultado.EMPATE)
+	 		System.out.println("Resultado: empate (se agotaron los ciclos).");
+	 	else
+	 		System.out.println("El combate quedó en curso.");
+	 }
+	
+	 /**
+	  * Informa victoria o derrota al terminar la partida.
+	  *
+	  * @param partida partida finalizada.
+	  */
+	 private static void informarFinDePartida(Partida partida) {
+	 	if (partida.fueGanada())
+	 		System.out.println("PARTIDA GANADA: se completaron los " + COMBATES_TOTALES + " combates.");
+	 	else
+	 		System.out.println("PARTIDA PERDIDA en el combate " + partida.obtenerCombateActual() + ".");
+	 }    
+    
 
     // -------------------------------------------------------------------------
     // DESPACHO DEL MENÚ PRINCIPAL
     // -------------------------------------------------------------------------
+    /**
+     * Procesamiento de lo que el usuario envie producto de su eleccion del menu principal.
+     * 
+     * @param opcion
+     * @param ejercito
+     * @param catalogo
+     * @param rng
+     * @param combinador
+     * @return
+     */
     private static Ejercito procesarOpcionPrincipal(int opcion, Ejercito ejercito, Catalogo catalogo, RNG rng, Combinador combinador) {
         Ejercito ejercitoActualizado = ejercito;
         try {
-            if (opcion == 1)
+            if (opcion == OPCION_ESTADO_GRAL)
                 mostrarEstadoGeneral(ejercito);
-            else if (opcion == 2)
+            else if (opcion == OPCION_TIENDA)
                 menuTienda(ejercito);
-            else if (opcion == 3)
+            else if (opcion == OPCION_BANCO_TABLERO)
                 menuBancoYTablero(ejercito);
-            else if (opcion == 4)
+            else if (opcion == OPCION_VENDER)
                 menuVender(ejercito);
-            else if (opcion == 5)
+            else if (opcion == OPCION_INVENTARIO)
                 menuObjetos(ejercito, combinador);
-            else if (opcion == 6)
+            else if (opcion == OPCION_PERSISTENCIA)
                 ejercitoActualizado = menuPersistencia(ejercito, catalogo, rng, combinador);
             else if (opcion == OPCION_MODO_PRUEBAS)
                 menuModoPruebas(ejercito, catalogo, rng);
+            else if (opcion == OPCION_JUGAR_PARTIDA)
+            	menuPartida(ejercito, catalogo, rng, combinador);
             else
                 System.out.println("❌ Opción inválida.");
         } catch (Exception e) {
