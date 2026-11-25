@@ -2,6 +2,8 @@ package org.ayed.tda.conjunto;
 
 import org.ayed.tda.comparador.Comparador;
 import org.ayed.tda.diccionario.DiccionarioOrdenado;
+import org.ayed.tda.lista.Lista;
+import org.ayed.tda.tupla.Tupla;
 
 public class ConjuntoOrdenado<T> {
     private final DiccionarioOrdenado<T, Object> datos;
@@ -78,5 +80,19 @@ public class ConjuntoOrdenado<T> {
      */
     public boolean vacio() {
         return datos.vacio();
+    }
+    
+    /**
+     * Devuelve una lista ordenada de elementos del DiccionarioOrdenado (ABB in Order = ordenar de menor a mayor).
+     * @return lista de elementos (de datos) ordenada.
+     */
+    public Lista<T> elementos() {
+        Lista<T> elementos = new Lista<>();
+        Lista<Tupla<T, Object>> recorrido = this.datos.inorder();
+
+        for (int i = 0; i < recorrido.tamanio(); i++)
+            elementos.agregar(recorrido.dato(i).clave());
+
+        return elementos;
     }
 }

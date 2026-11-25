@@ -1,6 +1,6 @@
 package org.ayed.tft.combate;
 
-import org.ayed.tft.campeon.Campeon;
+import org.ayed.tft.tablero.Casilla;
 
 
 /**
@@ -15,10 +15,13 @@ public class EventoCombate {
 	private boolean objetivoMurio;
 	private boolean atacanteAliado;
 	private boolean objetivoAliado;
+	private Casilla casillaOrigen;
+	private Casilla casillaDestino;
+	private boolean esMovimiento;
 
 
 	/**
-	 * Constructor de EventoCombate.
+	 * Constructor de EventoCombate para evento de atacar.
 	 *
 	 * @param atacante      Combatiente que ataca. No puede ser nulo.
 	 * @param objetivo      Combatiente atacado. No puede ser nulo.
@@ -38,26 +41,47 @@ public class EventoCombate {
 		this.objetivoMurio = objetivoMurio;
 		this.atacanteAliado = atacante.esAliado();
 		this.objetivoAliado = objetivo.esAliado();
-	}
-
-	public void informarCombate() {
-		Campeon campeonAtacante = atacante.obtenerCampeon();
-		String nombreAtacante = campeonAtacante.obtenerNombre();
-		int estrellasAtacante = campeonAtacante.obtenerEstrellas();
-		
-		Campeon campeonObjetivo = objetivo.obtenerCampeon();
-		String nombreObjetivo = objetivo.obtenerCampeon().obtenerNombre();
-		int estrellasObjetivo = campeonObjetivo.obtenerEstrellas();
-		
-		System.out.println("[COMBATE]: " +
-				nombreAtacante +
-				" (" + estrellasAtacante + ")" + 
-				" vs " + nombreObjetivo +
-				" (" + estrellasObjetivo + ")" +
-				"DANIO REAL:" + this.danio);
+		this.casillaOrigen = null;
+		this.casillaDestino = null;
+		this.esMovimiento = false;
 	}
 	
-	// Getters
+	/**
+	 * Constructor de EventoCombate para evento de movimiento.
+	 *
+	 * @param combatiente Combatiente que se mueve hacia el objetivo.
+	 * @param anterior casilla anterior.
+	 * @param siguiente casilla a la que se movió el combatiente.
+	 * @throws IllegalArgumentException si algún combatiente es nulo o las casillas son nulas.
+	 */
+	public EventoCombate(Combatiente combatiente, Combatiente objetivo, Casilla anterior, Casilla siguiente) {
+		if (combatiente == null || objetivo == null || anterior == null || siguiente == null)
+			throw new IllegalArgumentException("ERROR: Combatientes nulos pasados por parametro a EventoCombate");
+
+		this.atacante = combatiente;
+		this.objetivo = objetivo;
+		this.danio = 0;
+		this.objetivoMurio = false;
+		this.atacanteAliado = atacante.esAliado();
+		this.casillaOrigen = anterior;
+		this.casillaDestino = siguiente;
+		this.esMovimiento = true;
+	}
+
+	
+	// Getters de todos los atributos (Solo informacion, registro, no es necesario setters)
+	public boolean esMovimiento() {
+		return this.esMovimiento;
+	}
+	
+	public Casilla obtenerPosicionOrigen() {
+		return this.casillaOrigen;
+	}
+	
+	public Casilla obtenerPosicionDestino() {
+		return this.casillaDestino;
+	}
+	
 	public Combatiente obtenerAtacante() {
 		return this.atacante;
 	}

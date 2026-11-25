@@ -1,15 +1,12 @@
 package org.ayed.tft.combate;
 
 import org.ayed.tda.comparador.Comparador;
-import org.ayed.tda.grafo.Grafo;
-import org.ayed.tda.lista.Cola;
-import org.ayed.tda.lista.Pila;
-import org.ayed.tda.matriz.Matriz;
 import org.ayed.tda.colaPrioridad.ColaPrioridad;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.rng.RNG;
+import org.ayed.tft.tablero.BuscadorCamino;
 import org.ayed.tft.tablero.Casilla;
 import org.ayed.tft.tablero.Tablero;
 
@@ -25,20 +22,22 @@ import org.ayed.tft.tablero.Tablero;
  * campeón puede quedar postergado indefinidamente.
  */
 public class Combate {
-	private static final int PESO_MOVIMIENTO = 1;
 	private ColaPrioridad<Combatiente> colaCombate;
 	private VectorDinamico<Combatiente> campeonesDisponibles;
 	private VectorDinamico<EventoCombate> memoriaCiclos;
-	private Grafo<Casilla> grafo;
 	private boolean terminado = false;
 	private int cicloActual;
 	private Resultado resultado;
 	private Tablero tablero;
 	private RNG rng;
 	private int ciclosMaximos;
+	private BuscadorCamino buscadorCamino;
 	
+	
+	// INICIALIZACION DEL COMBATE
     /**
-     * Agregar todos los campeones disponibles a la cola de combate
+     * Inicializar combate
+     * (Agrega los campeones disponiobles
      */
     private void iniciarColaCombate()
     {
@@ -49,8 +48,8 @@ public class Combate {
     }
     
     /**
-     * reiniciar cada campeon que haya en el tablero y lo agrega a campeones disponibles.
-     * @return devuelve true si se puede habilitar el combate, false de lo contrario.
+     * reiniciar cada campeon (Devuelve al campeon a su estado inicial)
+     * que haya en el tablero y lo agrega a campeones disponibles.
      */
     private void reiniciarTablero()
     {
@@ -62,6 +61,7 @@ public class Combate {
     	
     	Campeon campeonIterando = null;
     	Combatiente combatiente = null;
+    	Casilla posicion = null;
     	
     	while (i < filas && campeonesReiniciados < cantidadCampeones)
     	{
@@ -72,11 +72,14 @@ public class Combate {
     			if (campeonIterando != null)
     			{
     				campeonIterando.reiniciar();
+    				posicion = new Casilla(i, j);
     				
     				if (i < (filas / 2))
     					combatiente = new Combatiente(campeonIterando, false);
     				else
     					combatiente = new Combatiente(campeonIterando, true);
+    				
+    				combatiente.insertarPosicion(posicion);
     				
     				this.campeonesDisponibles.agregar(combatiente);
     				campeonesReiniciados++;
@@ -87,6 +90,8 @@ public class Combate {
     	}
     }
     
+    // Metodos auxiliares para el combate
+    
     /**
      * Limpia el vector de eventos (registro de cada ciclo) para prepararlo a un nuevo ciclo.
      */
@@ -96,28 +101,41 @@ public class Combate {
     }
     
     /**
-     * Obtiene el primer enemigo que esta vivo del vector de combatientes disponibles en el tablero.
-     * Si no hay, devuelve null.
-     * @param combatiente combatiente a enfrentar
+     * 
+     * @param combatiente combatiente que espera objetivo.
      * @return enemigo (Combatiente) o null si no hay.
      */
-    private Combatiente obtenerEnemigo(Combatiente combatiente) {
-    	Combatiente enemigo = null;
-    	boolean encontrado = false;
-    	int i = 0;
-    	
-    	while (i < this.campeonesDisponibles.tamanio() && !encontrado)
+    private Combatiente obtenerEnemigoMasCercano(Combatiente combatiente) {
+    	Combatiente candidatoAuxiliar = null;
+    	Combatiente candidato = null;
+    	int menorDistancia = Integer.MAX_VALUE;
+    	int distanciaManhattan = 0;
+    	for (int i = 0; i < this.campeonesDisponibles.tamanio(); i++)
     	{
-    		enemigo = this.campeonesDisponibles.obtener(i);
-    		
-    		if ((enemigo.esAliado() != combatiente.esAliado()) && enemigo.obtenerCampeon().estaVivo())
-    			encontrado = true;
-    		i++;
+    		candidatoAuxiliar = this.campeonesDisponibles.obtener(i);
+    		if (candidatoAuxiliar.obtenerCampeon().estaVivo() && combatiente.esAliado() != candidatoAuxiliar.esAliado())
+    		{
+    			distanciaManhattan = combatiente.obtenerPosicion().distanciaManhattan(candidatoAuxiliar.obtenerPosicion());
+    			if (distanciaManhattan < menorDistancia)
+    			{
+    				candidato = candidatoAuxiliar;
+    				menorDistancia = distanciaManhattan;
+    			}
+    		}
     	}
     	
-    	if (!encontrado)
-    		enemigo = null;
-    	return enemigo;
+    	return candidato;
+    }
+    
+    private Combatiente obtenerObjetivo(Combatiente combatiente) {
+    	Combatiente objetivo = combatiente.obtenerObjetivo();
+    	if (objetivo == null || !objetivo.obtenerCampeon().estaVivo())
+    	{
+    		objetivo = this.obtenerEnemigoMasCercano(combatiente);
+    		combatiente.insertarObjetivo(objetivo);
+    	}
+    		
+    	return objetivo;
     }
     
     /**
@@ -152,251 +170,101 @@ public class Combate {
 	   	return cantidadVivos;
    }
    
-   /**
-    * Constructor de grafo del tablero.
-    * @return el grafo construido.
-    */
-   private Grafo<Casilla> construirGrafo() {
-	    Grafo<Casilla> nuevoGrafo = new Grafo<>();
-	    int filasTablero = this.tablero.obtenerFilas();
-	    int columnasTablero = this.tablero.obtenerColumnas();
-	    Casilla actual = null;
-	    
-	    for (int fila = 0; fila < filasTablero; fila++)
-	    {
-	        for (int columna = 0; columna < columnasTablero; columna++)
-	        {
-	            actual = new Casilla(fila, columna);
-	            nuevoGrafo.agregarVertice(actual);
-
-	            if (fila > 0)
-	                nuevoGrafo.agregarArista(actual, new Casilla(fila - 1, columna), PESO_MOVIMIENTO);
-
-	            if (columna > 0)
-	                nuevoGrafo.agregarArista(actual, new Casilla(fila, columna - 1), PESO_MOVIMIENTO);
-	        }
-	    }
-
-	    return nuevoGrafo;
-	}
-   
-   /**
-    * indicador de ocupacion de una casilla del grafo.
-    * <p>
-    * Esta libre cuando está vacía o el campeon ocupante está muerto.
-    * @param casilla casilla a evaluar
-    * @return true si está libre, false si no.
-    */
-   private boolean estaLibre(Casilla casilla) {
-       Campeon ocupante = this.tablero.obtener(casilla.obtenerFila(), casilla.obtenerColumna());
-
-       return ocupante == null || !ocupante.estaVivo();
-   }
-
-   /**
-    * Devuelve la casilla que corresponde al campeon dado por parametro.
-    * @param campeon
-    * @return
-    */
-   	private Casilla obtenerCasilla(Campeon campeon) {
-   		for (int f = 0; f < this.tablero.obtenerFilas(); f++) {
-   			for (int c = 0; c < this.tablero.obtenerColumnas(); c++) {
-   				if (this.tablero.obtener(f, c) == campeon)
-   					return new Casilla(f, c);
-   			}
-   		}
-	
-	       return null;
-   	}
 
    /**
     * Saca del tablero al campeon que murio.
     * @param campeon
     */
-   	private void liberarCelda(Campeon campeon) {
-	   Casilla casilla = obtenerCasilla(campeon);
+   	private void liberarCelda(Combatiente combatiente) {
        
-       if (casilla != null)
-    	   this.tablero.quitar(casilla.obtenerFila(), casilla.obtenerColumna());
+       if (combatiente != null && combatiente.obtenerPosicion() != null)
+       {
+    	   this.tablero.quitar(combatiente.obtenerPosicion().obtenerFila(), combatiente.obtenerPosicion().obtenerColumna());
+    	   combatiente.insertarPosicion(null);
+       }
+   	}
+   	
+
+   	/**
+   	 * Mueve el combatiente que ataca una celda hacia el objetivo por el caminoMasCorto encontrado.
+   	 * Si no existe camino, se queda quieto y no se registra nada.
+   	 * @param combatiente combatiente que ataca.
+   	 * @param objetivo combatiente atacado.
+   	 */
+   	private void moverHaciaObjetivo(Combatiente combatiente, Combatiente objetivo) {
+   		final int POSICION_SIGUIENTE = 1;
+   		Casilla posicionActual = combatiente.obtenerPosicion();
+   		Casilla posicionObjetivo = objetivo.obtenerPosicion();
+   		Casilla posicionSiguiente;
+   		VectorDinamico<Casilla> caminoMasCorto = this.buscadorCamino.obtenerCaminoMasCorto(posicionActual, posicionObjetivo);
+   		EventoCombate eventoMovimiento;
+   		
+   		if (caminoMasCorto != null && caminoMasCorto.tamanio() > 1)
+   		{
+   			posicionSiguiente = caminoMasCorto.obtener(POSICION_SIGUIENTE);
+   			this.tablero.mover(posicionActual.obtenerFila(), posicionActual.obtenerColumna(), posicionSiguiente.obtenerFila(), posicionSiguiente.obtenerColumna());
+   			combatiente.insertarPosicion(posicionSiguiente);
+   			
+   			eventoMovimiento = new EventoCombate(combatiente, objetivo, posicionActual, posicionSiguiente);
+   			this.memoriaCiclos.agregar(eventoMovimiento);
+   		}
+
    	}
    
    	/**
-   	 * Si la casilla está dentro del tablero, se agrega al vector vecinos.
-   	 * 
-   	 * @param vectorVecinos vector de Vecinos
-   	 * @param vecino vecino a agregar
-   	 * @param filasTablero cantidad total de filas del tablero
-   	 * @param columnasTablero cantidad total de columnas del tablero
+   	 * El combatiente ataca a su objetivo una vez y registra el suceso en EventoCombate.
+   	 * Lo almacena con el numero de ciclo (indice) en el vector memoriaCiclo.
+   	 * @param combatiente combatiente que ejerce el ataque.
+   	 * @param objetivo combatiente atacado.
    	 */
-   	private void agregarCasillaVecina(VectorDinamico<Casilla> vectorVecinos, Casilla vecino, int filasTablero, int columnasTablero) {
-   		if (vecino.estaDentro(filasTablero, columnasTablero))
-   			vectorVecinos.agregar(vecino);
+   	private void atacarObjetivo(Combatiente combatiente, Combatiente objetivo) {
+   		Campeon campeonCombatiente = combatiente.obtenerCampeon();
+		Campeon campeonObjetivo = objetivo.obtenerCampeon();
+		EventoCombate eventoCombate;
+		int vidaAntes, vidaDespues, danio;
+		boolean objetivoMuerto;
+		
+		
+		vidaAntes = campeonObjetivo.obtenerVidaActual();
+		
+		campeonCombatiente.atacar(campeonObjetivo, rng);
+		
+		vidaDespues = campeonObjetivo.obtenerVidaActual();
+		danio = vidaAntes - vidaDespues; // danio real
+		objetivoMuerto = vidaAntes > 0 && !campeonObjetivo.estaVivo(); // derrota en el ciclo
+		
+		if (objetivoMuerto)
+			liberarCelda(objetivo);
+		
+		// Registro del evento
+		eventoCombate = new EventoCombate(combatiente, objetivo, danio, objetivoMuerto);
+		this.memoriaCiclos.agregar(eventoCombate);
    	}
    	
    	/**
-   	 * Obtiene los vecinos de una casilla y los devuelve en un vector dinámico
-   	 * @param casilla casilla a encontrarle vecinosa
-   	 * @return vectorVecinos el vector de vecinos de la casilla.
+   	 * Orquestador de la accion que debe tomar el combatiente elegido de la cola de Combate.
+   	 * @param combatiente combatiente a actuar.
    	 */
-   	private VectorDinamico<Casilla> obtenerVecinos(Casilla casilla) {
-   		VectorDinamico<Casilla> vectorVecinos = new VectorDinamico<>();
+   	private void ejecutarAccion(Combatiente combatiente) {
    		
-   		int filasTablero = this.tablero.obtenerFilas();
-   	    int columnasTablero = this.tablero.obtenerColumnas();
-   	    int fila = casilla.obtenerFila();
-   	    int columna = casilla.obtenerColumna();
+   		Combatiente objetivo = obtenerObjetivo(combatiente);
+   		int distancia, rango;
 
-   		
-   		Casilla vecinoArriba = new Casilla(fila - 1, columna);
-   		Casilla vecinoAbajo = new Casilla(fila + 1, columna);
-   		Casilla vecinoIzquierda = new Casilla(fila, columna - 1);
-   		Casilla vecinoDerecha = new Casilla(fila, columna + 1);
-   		
-   		// Orden: Arriba Abajo Izquierda Derecha (BFS)
-   		agregarCasillaVecina(vectorVecinos, vecinoArriba, filasTablero, columnasTablero);
-   		agregarCasillaVecina(vectorVecinos, vecinoAbajo, filasTablero, columnasTablero);
-   		agregarCasillaVecina(vectorVecinos, vecinoIzquierda, filasTablero, columnasTablero);
-   		agregarCasillaVecina(vectorVecinos, vecinoDerecha, filasTablero, columnasTablero);
-
-   		return vectorVecinos;
-   	}
-   	
-   	
-   	/**
-   	 * 
-   	 * @param verticesVecinos
-   	 * @param cola
-   	 * @param visitados
-   	 * @param anteriores
-   	 * @param verticeActual
-   	 * @param verticeDestino
-   	 */
-   	private void procesarVecinos(VectorDinamico<Casilla> verticesVecinos, Cola<Casilla> cola, Matriz<Boolean> visitados,
-   			Matriz<Casilla> anteriores, Casilla verticeActual, Casilla verticeDestino) {
-   		
-   		Casilla vecino;
-   		for (int i = 0; i < verticesVecinos.tamanio(); i++)
+   		if (objetivo != null)
    		{
-   			vecino = verticesVecinos.obtener(i);
-   			// Si el vecino no fue visitado y (el vecino es el vertice destino O esta la casilla libre)
-   			if (!visitados.elemento(vecino.obtenerFila(), vecino.obtenerColumna()) && (vecino.equals(verticeDestino)) || estaLibre(vecino)) 
-   			{
-   				visitados.asignar(vecino.obtenerFila(), vecino.obtenerColumna(), true);
-   				anteriores.asignar(vecino.obtenerFila(), vecino.obtenerColumna(), verticeActual);
-   				cola.agregar(vecino);
-   			}
-   		}
-   		
-   	}
-   	
-   	/**
-   	 * PRE: cola viene con el origen agregado y visitado. (No tiene anterior pues es el origen).
-   	 * POS: realiza un recorrido en ancho desde el vertice origen hasta encontrarse el destino, por todas sus aristas.
-   	 * Condicion para que un vertice entre al recorrido: Si es el origen o estaLibre(casilla).
-   	 * 
-   	 * casilla = vertice
-   	 * @param cola cola de procesamiento
-   	 * @param visitados
-   	 * @param anteriores
-   	 * @param verticeDestino
-   	 * @return true si encontro el destino, false de lo contrario
-   	 */
-   	private boolean procesarRecorridoBFS(Cola<Casilla> cola, Matriz<Boolean> visitados, Matriz<Casilla> anteriores, Casilla verticeDestino) {
-   		boolean encontrado = false;
-   		Casilla verticeActual;
-   		VectorDinamico<Casilla> verticesVecinos;
-   		while (!cola.vacio() && !encontrado)
-   		{
-   			verticeActual = cola.eliminar();
+   			distancia = combatiente.obtenerPosicion().distanciaManhattan(objetivo.obtenerPosicion());
+   			rango = combatiente.obtenerCampeon().obtenerEstadistica(Estadistica.RANGO);
    			
-   			if (verticeActual.equals(verticeDestino))
-   				encontrado = true;
-   			else
+   			if (distancia <= rango) // Dentro del rango de ataque.
    			{
-   				verticesVecinos = obtenerVecinos(verticeActual);
-   				procesarVecinos(verticesVecinos, cola, visitados, anteriores, verticeActual, verticeDestino);
+   				atacarObjetivo(combatiente, objetivo);
    			}
+   			else // Fuera del rango de ataque pero objetivo elegido, movimiento.
+   				moverHaciaObjetivo(combatiente, objetivo);
    		}
    		
-   		return encontrado;
-   	}
-   	
-   	/**
-   	 * Desapilar el camino inverso para reconstruir el camino hasta el origen.
-   	 * @param pilaCamino
-   	 * @param verticeOrigen
-   	 * @return
-   	 */
-   	private VectorDinamico<Casilla> desapilarCamino(Pila<Casilla> pilaCamino, Casilla verticeOrigen)
-   	{
-   		VectorDinamico<Casilla> camino = new VectorDinamico<>();
-   		
-   		camino.agregar(verticeOrigen);
-   		while (!pilaCamino.vacio())
-   			camino.agregar(pilaCamino.eliminar());
-   		
-   		return camino;
-   	}
-   	
-   	private VectorDinamico<Casilla> rearmarCaminoMasCorto(Casilla verticeOrigen, Casilla verticeDestino, Matriz<Casilla> anteriores)
-   	{
-   		VectorDinamico<Casilla> caminoMasCorto = null;
-   		Pila<Casilla> pilaCamino = new Pila<>();
-	   	Casilla verticePaso = verticeDestino;
-	   	boolean hayCamino = true;
-
-	   	while (hayCamino && !verticePaso.equals(verticeOrigen))
-	   	{
-	   		pilaCamino.agregar(verticePaso);
-	   		verticePaso = anteriores.elemento(verticePaso.obtenerFila(), verticePaso.obtenerColumna());
-
-	   		if (verticePaso == null)
-	   			hayCamino = false;
-	   	}
-
-	   	if (hayCamino)
-	   		caminoMasCorto = desapilarCamino(pilaCamino, verticeOrigen);
-	   	else
-	   		caminoMasCorto = null;
-	   	return caminoMasCorto;
-   	}
-   	
-   	/**
-   	 * Obtiene el recorrido más corto desde un verticeOrgien hasta el verticeDestino
-   	 * 
-   	 * @param verticeOrigen origen
-   	 * @param verticeDestino destino
-   	 * @return el camino mas corto o null si no existe tal camino
-   	 */
-   	private VectorDinamico<Casilla> obtenerCaminoMasCorto(Casilla verticeOrigen, Casilla verticeDestino) {
-   	    int filas = this.tablero.obtenerFilas();
-   	    int columnas = this.tablero.obtenerColumnas();
-
-   	    Matriz<Boolean> visitados = new Matriz<>(filas, columnas, false);
-   	    Matriz<Casilla> anteriores = new Matriz<>(filas, columnas);
-   	    
-   	    Cola<Casilla> cola = new Cola<>();
-   	    
-   	    VectorDinamico<Casilla> caminoMasCorto = null;
-
-   	    boolean encontrado = false;
-
-   	    cola.agregar(verticeOrigen);
-   	    visitados.asignar(verticeOrigen.obtenerFila(), verticeOrigen.obtenerColumna(), true);
-
-   	    encontrado = procesarRecorridoBFS(cola, visitados, anteriores, verticeDestino);
-
-   	    // Si se encontró el destino, reconstruir el camino.
-   	    if (encontrado)
-   	    	caminoMasCorto = rearmarCaminoMasCorto(verticeOrigen, verticeDestino, anteriores);
-   	    
-   	    if (caminoMasCorto.vacio())
-   	    	caminoMasCorto = null;
-
-   	    return caminoMasCorto;
    	}
 
-    
     
     /**
      * Constructor de Combate.
@@ -437,7 +305,7 @@ public class Combate {
     	this.tablero = tablero;
     	this.rng = rng;
     	this.ciclosMaximos = ciclosMaximos;
-    	this.grafo = construirGrafo();
+    	this.buscadorCamino = new BuscadorCamino(tablero);
 
     	reiniciarTablero();
     	iniciarColaCombate();
@@ -472,6 +340,7 @@ public class Combate {
     	return this.tablero;
     }
     
+    
     /**
      * Avanza el combate un ciclo.
      * <p>
@@ -485,16 +354,14 @@ public class Combate {
         	limpiarCiclos();
         	this.cicloActual++;
         	
-        	EventoCombate eventoCombate = null;
-        	Combatiente primerEnemigo = null;
         	Combatiente combatienteActual = null;
         	Campeon campeonActual = null;
-        	Campeon campeonEnemigo = null;
-        	Combatiente colaSiguiente = this.colaCombate.siguiente();
+        	Combatiente colaSiguiente = null;
+        	if (!this.colaCombate.vacio())
+        		colaSiguiente = this.colaCombate.siguiente();
         	
-        	boolean objetivoMuerto = false;
-        	int vidaAntes = 0, vidaDespues = 0, danio = 0;
         	
+        	// MOTOR
         	while (!this.colaCombate.vacio() && colaSiguiente.obtenerProximoCiclo() <= this.cicloActual )
         	{
         		combatienteActual = this.colaCombate.eliminar();
@@ -502,27 +369,7 @@ public class Combate {
         		
         		if (campeonActual.estaVivo())
         		{
-        			// Ya valida que este vivo en obtenerEnemigo()
-        			primerEnemigo = obtenerEnemigo(combatienteActual);
-        			if (primerEnemigo != null)
-        			{
-        				campeonEnemigo = primerEnemigo.obtenerCampeon();
-        				vidaAntes = campeonEnemigo.obtenerVidaActual();
-        				
-        				campeonActual.atacar(primerEnemigo.obtenerCampeon(), rng);
-        				
-        				vidaDespues = campeonEnemigo.obtenerVidaActual();
-        				danio = vidaAntes - vidaDespues; // danio real
-        				objetivoMuerto = vidaAntes > 0 && !campeonEnemigo.estaVivo(); // derrota en el ciclo
-        				
-        				if (objetivoMuerto)
-        					liberarCelda(campeonEnemigo);
-        				
-        				// Registro del evento
-        				eventoCombate = new EventoCombate(combatienteActual, primerEnemigo, danio, objetivoMuerto);
-        				this.memoriaCiclos.agregar(eventoCombate);
-        			}
-        				
+        			ejecutarAccion(combatienteActual);
 
         			combatienteActual.insertarProximoCiclo(this.cicloActual + campeonActual.obtenerEstadistica(Estadistica.CADENCIA));
         			

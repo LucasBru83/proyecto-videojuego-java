@@ -4,7 +4,7 @@ import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.tft.Estadistica;
 import org.ayed.tft.PosicionInvalidaException;
 import org.ayed.tft.rng.RNG;
-
+import org.ayed.tft.sinergia.Rasgo;
 import org.ayed.tft.objeto.Objeto;
 
 /**
@@ -15,14 +15,17 @@ import org.ayed.tft.objeto.Objeto;
  * vida actual y maná acumulado, entre otros.
  */
 public class Campeon {
+	private final int[] bonificacionesSinergia;
 	private String nombre;
 	private Rareza rareza;
+	private Rasgo rasgo;
 	private Estadisticas estadisticasBase;
 	private Estadisticas estadisticasActuales;
 	private int vidaEnCombate;
 	private int manaEnCombate;
 	private byte estrellas;
 	VectorDinamico<Objeto> objetos;
+	
 	
     /**
      * Constructor de Campeon.
@@ -39,7 +42,7 @@ public class Campeon {
      * @throws IllegalArgumentException si el nombre es nulo o vacío, o la rareza o las
      *                                  estadísticas son nulas.
      */
-    public Campeon(String nombre, Rareza rareza, Estadisticas base) {
+    public Campeon(String nombre, Rareza rareza, Estadisticas base, Rasgo rasgo) {
     	if (nombre == null ||
     		nombre.isBlank()||
     		rareza == null ||
@@ -67,8 +70,20 @@ public class Campeon {
         this.manaEnCombate = 0;       
         this.estrellas = 1;
         this.objetos = new VectorDinamico<>();
+        this.rasgo = rasgo;
+        this.bonificacionesSinergia = new int[Estadistica.values().length]; // Bonificacion de la sinergia aparte para no perder los valores base.
     }
 
+    /**
+     * Sobrecarga del constructor para con rasgo default (Guardia si no aclara el rasgo).
+     * @param nombre nombre del campeon.
+     * @param rareza rareza del campeon.
+     * @param base estadisticas base del campeon.
+     */
+    public Campeon(String nombre, Rareza rareza, Estadisticas base) {
+        this(nombre, rareza, base, Rasgo.GUARDIA);
+    }
+    
     /**
      * Constructor de copia de Campeon.
      * <p>
@@ -95,8 +110,58 @@ public class Campeon {
         this.estrellas = campeon.estrellas; // tipo primitivo int
         this.objetos = new VectorDinamico<>();
         
+        this.rasgo = campeon.rasgo;
+        this.bonificacionesSinergia = new int[Estadistica.values().length];
+        
     }
 
+    /**
+     * Obtiene el rasgo del campeon.
+     * @return Rasgo.value
+     */
+    public Rasgo obtenerRasgo() {
+        return this.rasgo;
+    }
+
+    /**
+     * Modificar el rasgo del campeon.
+     * @param rasgo
+     */
+    public void asignarRasgo(Rasgo rasgo) {
+        if (rasgo == null)
+            throw new IllegalArgumentException("ERROR: Rasgo nuevo nulo al modificar");
+        this.rasgo = rasgo;
+    }
+
+    /**
+     * En el vector estatico de enteros le sumo la bonificacion producto de la sinergia al indice
+     * equivalente a estadistica.ordinal() donde:
+     * VIDA = 0, DANIO = 1, RANGO = 2, CADENCIA = 3, MANA_MAXIMO = 4, MANA_POR_ATAQUE = 5
+     * @param estadistica estadistica a bonificar
+     * @param cantidad cantidad bonificada
+     */
+    public void agregarBonificacionSinergia(Estadistica estadistica, int cantidad) {
+        if (estadistica == null || cantidad < 0)
+            throw new IllegalArgumentException("ERROR: estadistica nula a bonificar o cantidad negativa");
+        this.bonificacionesSinergia[estadistica.ordinal()] += cantidad;
+    }
+
+    /**
+     * Limpia todas las bonificaciones (caso de uso: cuando la cantidad de campeones de un rasgo
+     * pasa a estar por debajo de su umbral)
+     */
+    public void limpiarBonificacionesSinergia() {
+        for (int i = 0; i < this.bonificacionesSinergia.length; i++)
+            this.bonificacionesSinergia[i] = 0;
+    }
+
+    /**
+     * Recalcular vida
+     */
+    public void recalcularVidaAlMaximo() {
+        this.vidaEnCombate = this.obtenerEstadistica(Estadistica.VIDA);
+    }
+    
     /**
      * Obtiene el nombre del campeón.
      *
@@ -174,7 +239,10 @@ public class Campeon {
     	
     	// Por cada objeto que haya, sumar quienes modifiquen la estadistica pedida.
     	for (int i = 0; i < obtenerCantidadObjetos(); i++)
-    		valorTotal += this.objetos.obtener(i).obtenerBonificacion(estadistica); 
+    		valorTotal += this.objetos.obtener(i).obtenerBonificacion(estadistica);
+    	
+    	// Impacto de la sinergia (si no esta activada es 0)
+    	valorTotal += this.bonificacionesSinergia[estadistica.ordinal()];
     	
     	// Si de casualidad un valor es negativo (o 0 en los casos else) se devuelve el mínimo que puede adquirir.
     	
@@ -263,8 +331,8 @@ public class Campeon {
      * las estrellas del campeón ni los objetos que lleva equipados.
      */
     public void reiniciar() {
+    	this.limpiarBonificacionesSinergia();
     	this.vidaEnCombate = this.obtenerEstadistica(Estadistica.VIDA);
-    	
     	this.manaEnCombate = 0;
     }
 

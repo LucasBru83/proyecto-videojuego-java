@@ -141,32 +141,58 @@ public class ConsolaCombate {
         	for (int i = 0; i < eventos.tamanio(); i++)
         	{
                 evento = eventos.obtener(i);
-
-                atacante = evento.obtenerAtacante().obtenerCampeon();
-                objetivo = evento.obtenerObjetivo().obtenerCampeon();
-                
-                if (evento.atacanteEsAliado())
+                if (evento.esMovimiento())
                 {
-                	equipoAtacante = "[ALIADO]";
-                	equipoObjetivo = "[ENEMIGO]";
+                	atacante = evento.obtenerAtacante().obtenerCampeon();
+                	if (evento.atacanteEsAliado())
+                	{
+                		equipoAtacante = "[ALIADO]";
+                		equipoObjetivo = "[ENEMIGO]";
+                	}
+                    else
+                    {
+                    	equipoAtacante = "[ENEMIGO]";
+                    	equipoObjetivo = "[ALIADO]";
+                    }
+	
+                	
+                	System.out.println("[MOVIMIENTO]: " +
+        					atacante.obtenerNombre() + " (" + atacante.obtenerEstrellas() + ") "
+                			+ " " + equipoAtacante + " " +
+        					"Se traslada desde la posicion" + evento.obtenerPosicionOrigen().toString() + 
+        					" hasta la posicion: " + evento.obtenerPosicionDestino().toString() +
+        					" para atacar a " + evento.obtenerObjetivo().obtenerCampeon().obtenerNombre() + 
+        					" " + equipoObjetivo);
                 }
                 else
                 {
-                	equipoAtacante = "[ENEMIGO]";
-                	equipoObjetivo = "[ALIADO]";
+                	 atacante = evento.obtenerAtacante().obtenerCampeon();
+                     objetivo = evento.obtenerObjetivo().obtenerCampeon();
+                     
+                     if (evento.atacanteEsAliado())
+                     {
+                     	equipoAtacante = "[ALIADO]";
+                     	equipoObjetivo = "[ENEMIGO]";
+                     }
+                     else
+                     {
+                     	equipoAtacante = "[ENEMIGO]";
+                     	equipoObjetivo = "[ALIADO]";
+                     }
+
+                     System.out.print("  " + equipoAtacante + " " +
+                             abreviarNombre(atacante.obtenerNombre()) + "★" + atacante.obtenerEstrellas() +
+                             " -> " + equipoObjetivo + " " +
+                             abreviarNombre(objetivo.obtenerNombre()) + "★" + objetivo.obtenerEstrellas() +
+                             ": " + evento.obtenerDanio() + " de daño");
+
+                     if (evento.objetivoMurio()) 
+                         System.out.print(" [DERROTADO]");
+                     
+
+                     System.out.println();
                 }
-
-                System.out.print("  " + equipoAtacante + " " +
-                        abreviarNombre(atacante.obtenerNombre()) + "★" + atacante.obtenerEstrellas() +
-                        " -> " + equipoObjetivo + " " +
-                        abreviarNombre(objetivo.obtenerNombre()) + "★" + objetivo.obtenerEstrellas() +
-                        ": " + evento.obtenerDanio() + " de daño");
-
-                if (evento.objetivoMurio()) 
-                    System.out.print(" [DERROTADO]");
-                
-
-                System.out.println();
+               
             }
         } else
         	System.out.println("Sin eventos en este ciclo");

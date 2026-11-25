@@ -2,6 +2,8 @@ package org.ayed.tft.tablero;
 
 /**
  * Clase Vértice de un grafo que representa una posicion en el tablero.
+ * La clase reescribe hashCode y equals para que una casilla con la misma fila y misma columna
+ * representen la misma instancia de objeto.
  */
 public final class Casilla {
     private final int fila;
@@ -66,12 +68,13 @@ public final class Casilla {
     @Override
     public boolean equals(Object otro) {
     	boolean equals = true;
+    	Casilla casilla;
     	
         if (this != otro && !(otro instanceof Casilla))
         	equals = false;
         else
         {
-        	Casilla casilla = (Casilla) otro;
+        	casilla = (Casilla) otro;
         	equals = this.fila == casilla.fila && this.columna == casilla.columna;
         }
 
@@ -80,6 +83,8 @@ public final class Casilla {
 
     /**
      * Devuelve el hash de la instancia
+     * 
+     * 11 --> Primer primo elegido > 7
      */
     @Override
     public int hashCode() {
