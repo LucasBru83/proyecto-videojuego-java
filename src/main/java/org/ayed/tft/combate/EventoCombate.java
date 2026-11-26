@@ -18,6 +18,7 @@ public class EventoCombate {
 	private Casilla casillaOrigen;
 	private Casilla casillaDestino;
 	private boolean esMovimiento;
+	private boolean habilidad;
 
 
 	/**
@@ -29,7 +30,7 @@ public class EventoCombate {
 	 * @param objetivoMurio true si el objetivo quedó sin vida durante el cliclo registrado.
 	 * @throws IllegalArgumentException si algún combatiente es nulo o el daño es negativo.
 	 */
-	public EventoCombate(Combatiente atacante, Combatiente objetivo, int danio, boolean objetivoMurio) {
+	public EventoCombate(Combatiente atacante, Combatiente objetivo, int danio, boolean objetivoMurio, boolean habilidad) {
 		if (atacante == null || objetivo == null)
 			throw new IllegalArgumentException("ERROR: Combatientes nulos pasados por parametro a EventoCombate");
 		if (danio < 0)
@@ -44,6 +45,7 @@ public class EventoCombate {
 		this.casillaOrigen = null;
 		this.casillaDestino = null;
 		this.esMovimiento = false;
+		this.habilidad = habilidad;
 	}
 	
 	/**
@@ -104,5 +106,9 @@ public class EventoCombate {
 
 	public boolean objetivoEsAliado() {
 		return this.objetivoAliado;
+	}
+	
+	public boolean lanzoHabilidad() {
+		return this.habilidad;
 	}
 }

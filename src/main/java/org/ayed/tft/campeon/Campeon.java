@@ -400,9 +400,16 @@ public class Campeon {
     		throw new IllegalArgumentException("ERROR: Objetivo o rng nulos al atacar");
     	if (!this.estaVivo())
     		throw new IllegalStateException("ERROR: El campeon que intenta atacar NO esta vivo");
-    	
+    	int danioHabilidad = 100;
     	
     	int danioTotal = Math.max(0, this.obtenerEstadistica(Estadistica.DANIO) + rng.entero(-15, 15));
+    	
+    	if (this.manaEnCombate == this.obtenerEstadistica(Estadistica.MANA_MAXIMO))
+    	{
+    		danioTotal += danioHabilidad;
+    		this.manaEnCombate = 0;
+    	}
+    		
     	
     	if (objetivo.estaVivo())
     		objetivo.recibirDanio(danioTotal);
@@ -441,7 +448,8 @@ public class Campeon {
      */
     @Override
     public int hashCode() {
-        // TODO: Completar.
-        return 0;
+        int resultado = this.nombre.hashCode();
+        resultado = 11 * resultado + Byte.hashCode(this.estrellas);
+        return resultado;
     }
 }

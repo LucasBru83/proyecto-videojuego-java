@@ -183,13 +183,15 @@ public class ConsolaCombate {
                      	equipoAtacante = "[ENEMIGO]";
                      	equipoObjetivo = "[ALIADO]";
                      }
-
+                     System.out.print("[ATAQUE]:");
                      System.out.print("  " + equipoAtacante + " " +
                              abreviarNombre(atacante.obtenerNombre()) + "★" + atacante.obtenerEstrellas() +
                              " -> " + equipoObjetivo + " " +
                              abreviarNombre(objetivo.obtenerNombre()) + "★" + objetivo.obtenerEstrellas() +
                              ": " + evento.obtenerDanio() + " de daño");
-
+                     if (evento.lanzoHabilidad())
+                    	 System.out.print(" [HABILIDAD LANZADA +100 daño]");
+                     
                      if (evento.objetivoMurio()) 
                          System.out.print(" [DERROTADO]");
                      
@@ -310,6 +312,35 @@ public class ConsolaCombate {
         System.out.println("============================================================");
         imprimirBando("ALIADOS", combate.obtenerSinergiasAliadas());
         imprimirBando("ENEMIGOS", combate.obtenerSinergiasEnemigas());
+
+        System.out.println("============================================================");
+        System.out.println(" TODAS LAS SINERGIAS");
+        System.out.println("============================================================");
+        imprimirBandoTodas("ALIADOS", combate.obtenerTodasLasSinergiasAliadas());
+        imprimirBandoTodas("ENEMIGOS", combate.obtenerTodasLasSinergiasEnemigas());
+    }
+    
+    /**
+     * 
+     * @param bando
+     * @param sinergias
+     */
+    private void imprimirBandoTodas(String bando, Lista<SinergiaActiva> sinergias) {
+        System.out.println(bando + ":");
+
+        if (sinergias == null || sinergias.vacio()) {
+            System.out.println("  (sin datos)");
+        } else {
+            SinergiaActiva sinergia;
+            Rasgo rasgo;
+            for (int i = 0; i < sinergias.tamanio(); i++) {
+                sinergia = sinergias.dato(i);
+                rasgo = sinergia.obtenerRasgo();
+                System.out.println("  " + rasgo + " "
+                        + sinergia.obtenerCantidadAportantes()
+                        + "/" + rasgo.obtenerUmbral());
+            }
+        }
     }
     
     /**

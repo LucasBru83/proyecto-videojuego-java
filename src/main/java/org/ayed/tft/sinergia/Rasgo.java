@@ -8,8 +8,8 @@ import org.ayed.tft.Estadistica;
 public enum Rasgo {
 	// Tipos de rasgos disponibles
     GUARDIA(2, Estadistica.VIDA, 150),
-    ASESINO(3, Estadistica.DANIO, 20),
-    MAGO(4, Estadistica.RANGO, 1);
+    ASESINO(2, Estadistica.DANIO, 20),
+    MAGO(2, Estadistica.RANGO, 1);
 	
     private final int umbral;
     private final Estadistica estadistica;

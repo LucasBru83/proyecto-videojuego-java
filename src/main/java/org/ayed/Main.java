@@ -252,6 +252,7 @@ public class Main {
     private static void mostrarCampeon(Campeon campeon) {
         System.out.println("    Nombre: " + campeon.obtenerNombre() +
         		" | Rareza: " + campeon.obtenerRareza() + 
+        		" | Rasgo: " + campeon.obtenerRasgo() + 
                 " | ★" + campeon.obtenerEstrellas() + 
                 " | Vida Actual: " + campeon.obtenerVidaActual() +
                 " | Vida Maxima: " + campeon.obtenerEstadistica(Estadistica.VIDA) +
@@ -262,8 +263,11 @@ public class Main {
         
         System.out.print("    Objetos: ");
         if (campeon.obtenerCantidadObjetos() > 0)
+        {
         	for (int i = 0; i < campeon.obtenerCantidadObjetos(); i++)
-        		System.out.println("      Slot " + i + ": " + campeon.obtenerObjeto(i).obtenerNombre() + "| ");
+        		System.out.print("Slot " + i + ": " + campeon.obtenerObjeto(i).obtenerNombre() + "| ");
+        	System.out.println();
+        }
         else
         	System.out.println("Sin objetos colocados");
      	
@@ -308,11 +312,11 @@ public class Main {
     private static void imprimirBanco(Ejercito ejercito) {
         System.out.println("\n📦 BANCO (Capacidad " + ejercito.obtenerCapacidadDelBanco() + "):");
         for (int i = 0; i < ejercito.obtenerCapacidadDelBanco(); i++) {
-            Campeon c = ejercito.obtenerDelBanco(i);
-            if (c != null)
+            Campeon campeon = ejercito.obtenerDelBanco(i);
+            if (campeon != null)
             {
                 System.out.println("  Slot " + i + ": ");
-                mostrarCampeon(c);
+                mostrarCampeon(campeon);
             } else 
                 System.out.println("  Slot " + i + ": [Vacío]");
             
@@ -430,15 +434,17 @@ public class Main {
         System.out.println("💰 Oro disponible: " + ejercito.obtenerOro());
         System.out.println("\nOFERTAS ACTUALES:");
         Campeon oferta;
+        int copiasRestantes;
         
         for (int i = 0; i < ejercito.obtenerCantidadOfertas(); i++)
         {
             oferta = ejercito.obtenerOferta(i);
             if (oferta != null)
             {
-                int copiasRestantes = ejercito.obtenerCopiasEnReserva(oferta.obtenerNombre());
+                copiasRestantes = ejercito.obtenerCopiasEnReserva(oferta.obtenerNombre());
                 System.out.println("  [" + i + "] " + oferta.obtenerNombre() + 
                                    " | Rareza: " + oferta.obtenerRareza() + 
+                                   " | Rasgo: " + oferta.obtenerRasgo() + 
                                    " | Costo: $" + oferta.obtenerRareza().obtenerCosto() + 
                                    " (Copias en reserva: " + copiasRestantes + ")");
             } else
@@ -540,10 +546,6 @@ public class Main {
         System.out.println("✅ Operación de repliegue procesada.");
     }
 
-    private static void ejecutarSubirNivel(Ejercito ejercito) {
-        ejercito.subirNivel();
-        System.out.println("⭐ ¡Nivel subido! Nuevo nivel: " + ejercito.obtenerNivel());
-    }
 
     private static void menuBancoYTablero(Ejercito ejercito) {
         boolean volver = false;
@@ -551,8 +553,7 @@ public class Main {
             System.out.println("\n--- GESTIÓN DE BANCO Y TABLERO ---");
             System.out.println("1. Desplegar del Banco al Tablero");
             System.out.println("2. Replegar del Tablero al Banco");
-            System.out.println("3. Subir de Nivel al Jugador");
-            System.out.println("4. Volver al menú principal");
+            System.out.println("3. Volver al menú principal");
 
             int opcion = leerEntero("Seleccione una opción: ");
             if (opcion == 1)
@@ -569,9 +570,6 @@ public class Main {
                     System.out.println("No hay campeones en el tablero");
 
             } else if (opcion == 3)
-            {
-                ejecutarSubirNivel(ejercito);
-            } else if (opcion == 4)
             {
                 volver = true;
             } else 

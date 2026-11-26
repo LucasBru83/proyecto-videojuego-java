@@ -92,7 +92,9 @@ public class Componente implements Objeto {
      */
     @Override
     public int hashCode() {
-        // TODO: Completar.
-        return 0;
+        int resultado = this.nombre.hashCode();
+        resultado = 11 * resultado + this.estadistica.ordinal();
+        resultado = 11 * resultado + Integer.hashCode(this.bonificacion);
+        return resultado;
     }
 }

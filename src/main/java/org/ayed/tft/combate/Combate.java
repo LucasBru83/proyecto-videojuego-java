@@ -1,7 +1,9 @@
 package org.ayed.tft.combate;
 
 import org.ayed.tda.comparador.Comparador;
+import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.conjunto.ConjuntoOrdenado;
+import org.ayed.tda.diccionario.Diccionario;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.colaPrioridad.ColaPrioridad;
 import org.ayed.tda.vector.VectorDinamico;
@@ -9,6 +11,8 @@ import org.ayed.tft.Estadistica;
 import org.ayed.tft.campeon.Campeon;
 import org.ayed.tft.rng.RNG;
 import org.ayed.tft.sinergia.CalculadorSinergias;
+import org.ayed.tft.sinergia.ComparadorSinergia;
+import org.ayed.tft.sinergia.Rasgo;
 import org.ayed.tft.sinergia.SinergiaActiva;
 import org.ayed.tft.tablero.BuscadorCamino;
 import org.ayed.tft.tablero.Casilla;
@@ -31,6 +35,8 @@ public class Combate {
 	private VectorDinamico<EventoCombate> memoriaCiclos;
 	private ConjuntoOrdenado<SinergiaActiva> sinergiasAliadas;
 	private ConjuntoOrdenado<SinergiaActiva> sinergiasEnemigas;
+	private ConjuntoOrdenado<SinergiaActiva> todasSinergiasAliadas;
+	private ConjuntoOrdenado<SinergiaActiva> todasSinergiasEnemigas;
 	private boolean terminado = false;
 	private int cicloActual;
 	private Resultado resultado;
@@ -59,7 +65,7 @@ public class Combate {
     private void aplicarSinergias() {
         VectorDinamico<Campeon> aliados = new VectorDinamico<>();
         VectorDinamico<Campeon> enemigos = new VectorDinamico<>();
-
+        
         for (int i = 0; i < this.campeonesDisponibles.tamanio(); i++) {
             Combatiente combatiente = this.campeonesDisponibles.obtener(i);
             if (combatiente.esAliado())
@@ -67,10 +73,19 @@ public class Combate {
             else
                 enemigos.agregar(combatiente.obtenerCampeon());
         }
+        
+        Diccionario<Rasgo, Conjunto<String>> aportantesAliados = CalculadorSinergias.cantidadAportantes(aliados);
+        Diccionario<Rasgo, Conjunto<String>> aportantesEnemigos = CalculadorSinergias.cantidadAportantes(enemigos);
 
-        // Calcula sinergias por bando. CalculadorSinergias es Static, no es necesario new.
-        this.sinergiasAliadas = CalculadorSinergias.aplicar(aliados);
-        this.sinergiasEnemigas = CalculadorSinergias.aplicar(enemigos);
+        this.sinergiasAliadas =
+                CalculadorSinergias.aplicar(aportantesAliados, aliados);
+        this.sinergiasEnemigas =
+                CalculadorSinergias.aplicar(aportantesEnemigos, enemigos);
+
+        this.todasSinergiasAliadas =
+                CalculadorSinergias.ordenarTodas(aportantesAliados);
+        this.todasSinergiasEnemigas =
+                CalculadorSinergias.ordenarTodas(aportantesEnemigos);
     }
     
     /**
@@ -249,12 +264,15 @@ public class Combate {
 		EventoCombate eventoCombate;
 		int vidaAntes, vidaDespues, danio;
 		boolean objetivoMuerto;
+		boolean lanzoHabilidad = false;
 		
+		if (campeonCombatiente.obtenerEstadistica(Estadistica.MANA_MAXIMO) == campeonCombatiente.obtenerMana())
+			lanzoHabilidad = true;
 		
 		vidaAntes = campeonObjetivo.obtenerVidaActual();
 		
 		campeonCombatiente.atacar(campeonObjetivo, rng);
-		
+	
 		vidaDespues = campeonObjetivo.obtenerVidaActual();
 		danio = vidaAntes - vidaDespues; // danio real
 		objetivoMuerto = vidaAntes > 0 && !campeonObjetivo.estaVivo(); // derrota en el ciclo
@@ -262,8 +280,9 @@ public class Combate {
 		if (objetivoMuerto)
 			liberarCelda(objetivo);
 		
+
 		// Registro del evento
-		eventoCombate = new EventoCombate(combatiente, objetivo, danio, objetivoMuerto);
+		eventoCombate = new EventoCombate(combatiente, objetivo, danio, objetivoMuerto, lanzoHabilidad);
 		this.memoriaCiclos.agregar(eventoCombate);
    	}
    	
@@ -332,6 +351,8 @@ public class Combate {
     	this.rng = rng;
     	this.ciclosMaximos = ciclosMaximos;
     	this.buscadorCamino = new BuscadorCamino(tablero);
+    	this.todasSinergiasAliadas = new ConjuntoOrdenado<>(new ComparadorSinergia());
+    	this.todasSinergiasEnemigas = new ConjuntoOrdenado<>(new ComparadorSinergia());
 
     	reiniciarTablero();
     	aplicarSinergias();
@@ -354,6 +375,21 @@ public class Combate {
      */
     public Lista<SinergiaActiva> obtenerSinergiasEnemigas() {
         return this.sinergiasEnemigas.elementos();
+    }
+    
+    /*
+     * Todas las sinergiasAliadas
+     */
+    public Lista<SinergiaActiva> obtenerTodasLasSinergiasAliadas() {
+        return this.todasSinergiasAliadas.elementos();
+    }
+
+    /**
+     * Todas las sinergiasEnemigas
+     * @return
+     */
+    public Lista<SinergiaActiva> obtenerTodasLasSinergiasEnemigas() {
+        return this.todasSinergiasEnemigas.elementos();
     }
     
     /**

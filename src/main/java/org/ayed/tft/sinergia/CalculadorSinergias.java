@@ -44,6 +44,20 @@ public class CalculadorSinergias {
      * 			ConjuntoOrdenado.vacio() si no hay sinergias Activas en ese fin de preparacion.
      */
     public static ConjuntoOrdenado<SinergiaActiva> calcular(VectorDinamico<Campeon> bando) {
+        return agregarSinergiasActivas(cantidadAportantes(bando));
+    }
+    
+    /**
+     * Arma las sinergias activas de un bando (aliado o enemigo).
+     * NO MODIFICA BONIFICACIONES DE BANDOS, SOLO CALCULA PARA MOSTRAR.
+     * 
+     *  Conjunto<String> es el conjunto de nombres de campeones que aportan a un rasgo. Si supera rasgo.obtenerUmbral() activa sinergia correspondiente
+     * @param bando
+     * @return ConjuntoOrdenado conjunto de sinergias activas ordenadas por
+     * 			cantidad de campeones aportantes a esa sinergia (mismo rasgo)
+     * 			ConjuntoOrdenado.vacio() si no hay sinergias Activas en ese fin de preparacion.
+     */
+    public static Diccionario<Rasgo, Conjunto<String>> cantidadAportantes(VectorDinamico<Campeon> bando) {
         if (bando == null)
             throw new IllegalArgumentException("ERROR: Bando a calcular sinergias nulo");
 
@@ -66,7 +80,30 @@ public class CalculadorSinergias {
             nombres.agregar(campeon.obtenerNombre());
         }
 
-        return agregarSinergiasActivas(aportantes);
+        return aportantes;
+    }
+    
+    /**
+     * Arma el conjunto ordenado con todos los rasgos y sus aportantes
+     * @param aportantes
+     * @return
+     */
+    public static ConjuntoOrdenado<SinergiaActiva> ordenarTodas(
+            Diccionario<Rasgo, Conjunto<String>> aportantes) {
+        if (aportantes == null)
+            throw new IllegalArgumentException("ERROR: Diccionario de aportantes nulo");
+
+        ConjuntoOrdenado<SinergiaActiva> todas =
+                new ConjuntoOrdenado<>(new ComparadorSinergia());
+        Rasgo[] rasgos = Rasgo.values();
+
+        for (int i = 0; i < rasgos.length; i++) {
+            Conjunto<String> nombres = aportantes.obtenerValor(rasgos[i]);
+            int cantidad = (nombres == null) ? 0 : nombres.tamanio();
+            todas.agregar(new SinergiaActiva(rasgos[i], cantidad));
+        }
+
+        return todas;
     }
 
     /**
@@ -79,12 +116,16 @@ public class CalculadorSinergias {
      * @param bando
      * @return ConjuntoOrdenado de sinergias ACtivas
      */
-    public static ConjuntoOrdenado<SinergiaActiva> aplicar(VectorDinamico<Campeon> bando) {
-        ConjuntoOrdenado<SinergiaActiva> sinergiasActivas = calcular(bando);
+    public static ConjuntoOrdenado<SinergiaActiva> aplicar( Diccionario<Rasgo, Conjunto<String>> aportantes, VectorDinamico<Campeon> bando) {
+    	ConjuntoOrdenado<SinergiaActiva> sinergiasActivas =
+                agregarSinergiasActivas(aportantes);
+
         Lista<SinergiaActiva> lista = sinergiasActivas.elementos();
         SinergiaActiva sinergia = null;
         Rasgo rasgo = null;
         Campeon campeon = null;
+        
+        
 
         for (int i = 0; i < lista.tamanio(); i++) {
             sinergia = lista.dato(i);
@@ -100,5 +141,9 @@ public class CalculadorSinergias {
             bando.obtener(j).recalcularVidaAlMaximo();
 
         return sinergiasActivas;
+    }
+    
+    public static ConjuntoOrdenado<SinergiaActiva> aplicar(VectorDinamico<Campeon> bando) {
+        return aplicar(cantidadAportantes(bando), bando);
     }
 }

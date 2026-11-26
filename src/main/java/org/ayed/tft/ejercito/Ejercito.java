@@ -1020,10 +1020,7 @@ public class Ejercito {
     	}
     }
     
-    private static void procesarArchivo(FileReader archivo, Ejercito ejercito, Catalogo catalogo) {
-        procesarArchivo(archivo, ejercito, catalogo, new SerializadorObjetos(new Combinador()));
-    }
-    
+
     /**
      * Procesa el archivo con Scanner por lectura línea por línea.
      * <p>
@@ -1318,7 +1315,11 @@ public class Ejercito {
         	tiendaDefecto.limpiarTienda();
 
             for (int i = 0; i < CAPACIDAD_MAXIMA_BANCO; i++) 
-               bancoDefecto.limpiar(i);
+            {
+            	if (bancoDefecto.obtener(i) != null)
+            		bancoDefecto.limpiar(i);
+            }
+               
 
             tableroDefecto.limpiar();
             
@@ -1405,4 +1406,30 @@ public class Ejercito {
 		}
 	}
 	
+	/**
+	 * reinicia el ejercito a su estado Inicial.
+	 */
+	public void reiniciarEjercito() {
+    	this.oro = ORO_INICIAL;
+    	this.nivel = NIVEL_INICIAL;
+    	this.combateActual = COMBATE_INICIAL;
+    	
+		// Replegar todo del banco.
+		for (int i = 0; i < this.obtenerFilasDelTablero(); i++)
+		{
+			for (int j = 0; j < this.obtenerColumnasDelTablero(); j++)
+			{
+				if (this.tablero.obtener(i, j) != null)
+					this.venderDelTablero(i, j);
+			}
+		}
+		// Replegar todo del tablero.
+		for (int i = 0; i < this.banco.obtenerCantidad(); i++)
+			if (this.banco.obtener(i) != null)
+				this.venderDelBanco(i);
+		
+		// Refrescamos la tienda
+    	this.tienda.refrescar();
+
+	}
 }

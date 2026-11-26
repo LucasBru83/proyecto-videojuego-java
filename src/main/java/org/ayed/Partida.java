@@ -201,6 +201,9 @@ public class Partida {
 	private void terminarPartida(boolean ganada) {
 		this.partidaTerminada = true;
 		this.partidaGanada = ganada;
+		
+		if (!ganada)
+			this.ejercito.reiniciarEjercito();
 	}
 
 
