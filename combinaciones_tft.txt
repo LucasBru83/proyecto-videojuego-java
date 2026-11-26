@@ -1,5 +1,5 @@
 [COMBINACIONES]
 Lágrimas:MANA_POR_ATAQUE:20,Espada:DANIO:10,Filo de Maná
 Espada:DANIO:10,Arco:CADENCIA:-1,Filo Veloz
-Lágrimas:MANA_POR_ATAQUE:20,Lágrimas:MANA_POR_ATAQUE:2,Bufo Azul
+Lágrimas:MANA_POR_ATAQUE:20,Lágrimas:MANA_POR_ATAQUE:20,Bufo Azul
 Vara Innecesariamente Larga:DANIO:20,Cinturón de Gigante:VIDA:150,Vara del Coloso

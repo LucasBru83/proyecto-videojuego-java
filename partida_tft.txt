@@ -1,14 +1,12 @@
-ORO:11
-NIVEL:4
-COMBATE:4
+ORO:13
+NIVEL:2
+COMBATE:2
 [BANCO]
-2,Annie,1,NINGUNO
 [TABLERO]
-4,2,Yasuo,1,NINGUNO
-4,3,Blitzcrank,1,NINGUNO
-4,4,Garen,1,NINGUNO
+4,4,Blitzcrank,2,C:Espada:DANIO:10|O:Filo de Maná:Lágrimas:MANA_POR_ATAQUE:20:Espada:DANIO:10
+5,4,Garen,1,NINGUNO
 [INVENTARIO]
-C:Espada:DANIO:10
+C:Lágrimas:MANA_POR_ATAQUE:20
 C:Arco:CADENCIA:-1
 C:Arco:CADENCIA:-1
 C:Lágrimas:MANA_POR_ATAQUE:2
@@ -17,20 +15,19 @@ C:Vara Innecesariamente Larga:DANIO:20
 C:Vara Innecesariamente Larga:DANIO:20
 C:Cinturón de Gigante:VIDA:150
 C:Cinturón de Gigante:VIDA:150
-O:Filo de Maná:Lágrimas:MANA_POR_ATAQUE:20:Espada:DANIO:10
 [RESERVA_TIENDA]
 Garen,80
 Nidalee,81
 Ahri,63
-Blitzcrank,62
+Blitzcrank,60
 Veigar,36
 Draven,18
-Yasuo,8
+Yasuo,9
 Lux,81
-Annie,35
+Annie,36
 [OFERTAS_TIENDA]
 VACIO
-VACIO
 Yasuo
-Garen
 Draven
+Annie
+VACIO
