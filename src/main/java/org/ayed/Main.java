@@ -502,6 +502,7 @@ public class Main {
      */
     private static void menuTienda(Ejercito ejercito) {
         boolean volver = false;
+        int opcion;
         while (!volver)
         {
             mostrarOfertasTienda(ejercito);
@@ -510,7 +511,7 @@ public class Main {
             System.out.println("2. Refrescar Tienda (Cuesta $2)");
             System.out.println("3. Volver al menú principal");
 
-            int opcion = leerEntero("Seleccione una opción: ");
+            opcion = leerEntero("Seleccione una opción: ");
             if (opcion == 1) 
                 ejecutarCompraTienda(ejercito);
              else if (opcion == 2) 

@@ -69,10 +69,7 @@ public class ReservaCopias {
         public void sumarCopia() {
         	// if (this.copiasDisponibles >= this.copiasIniciales)
         		// throw new IllegalStateException("ERROR: Las copias disponibles no pueden superar la cantidad inicial");
-        	
-        	if (this.copiasDisponibles < this.copiasIniciales)
-            	this.copiasDisponibles++;
-            	
+        	this.copiasDisponibles++;
         }
         
         /**
@@ -84,7 +81,7 @@ public class ReservaCopias {
         {
         	// if (this.copiasDisponibles >= this.copiasIniciales)
         		// throw new IllegalStateException("ERROR: Las copias disponibles no pueden superar la cantidad inicial");
-        	this.copiasDisponibles = Math.min(nuevaCantidad, this.copiasIniciales);
+        	this.copiasDisponibles = nuevaCantidad;
 
         }
         

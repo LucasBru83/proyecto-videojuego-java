@@ -29,6 +29,10 @@ class IteradorLista<T> implements Iterador<T> {
         this.cursor = lista.obtenerNodo(indice);
     }
 
+    /**
+     * Devuelve el dato al que apunta el iterador
+     * @return dato del nodo al que apunta el cursor.
+     */
     @Override
     public T dato() {
     	if (this.cursor == null)
@@ -36,12 +40,20 @@ class IteradorLista<T> implements Iterador<T> {
         return this.cursor.dato;
     }
 
+    /**
+     * Evalua si hay un siguiente nodo despues del cursor.
+     * 
+     * @return true si cursor.indice < lista.tamanio false de lo contrario
+     */
     @Override
     public boolean haySiguiente() {
-    	
         return this.indice < this.lista.tamanio();
     }
 
+    /**
+     * Pasa al siguiente nodo.
+     * PRE: haySiguiente()
+     */
     @Override
     public void siguiente() {
         if (!this.haySiguiente())
@@ -51,15 +63,24 @@ class IteradorLista<T> implements Iterador<T> {
         this.indice++;
     }
 
+    /**
+     * Pregunta si el cursor apunta al primer nodo de la lista.
+     * 
+     * @return true si cursor.indice > 0
+     */
     @Override
     public boolean hayAnterior() {
         return this.indice > 0;
     }
 
+    /**
+     * Mueve el cursor un nodo anterior a él en la lista si no está primero.
+     * PRE: hayAnterior()
+     */
     @Override
     public void anterior() {
         if (!hayAnterior())
-        	throw new ExcepcionNoHayDato("ERROR: No hay siguiente del cursor");
+        	throw new ExcepcionNoHayDato("ERROR: No hay anterior del cursor");
         if (this.cursor == null && this.indice > 0)
         	this.cursor = this.lista.obtenerNodo(this.indice - 1);
         else
@@ -67,6 +88,11 @@ class IteradorLista<T> implements Iterador<T> {
         this.indice--;
     }
 
+    /**
+     * Agrega el dato a la lista en la posicion del cursor.
+     * Si el cursor no está inicializado o el cursor apunta a null (en una lista vacia)...
+     * agrega al final de la lista.
+     */
     @Override
     public void agregar(T dato) {
     	if (this.cursor == null)
@@ -76,6 +102,11 @@ class IteradorLista<T> implements Iterador<T> {
         this.indice++;
     }
 
+    /**
+     * Si el cursor no es nulo, modifica el dato del nodo al que apunta con dato.
+     * 
+     * @param dato dato a agregar.
+     */
     @Override
     public void modificarDato(T dato) {
     	if (this.cursor == null)
@@ -83,28 +114,17 @@ class IteradorLista<T> implements Iterador<T> {
         this.cursor.dato = dato;
     }
 
+    /**
+     * eliminar el nodo apuntado por el cursor de la lista.
+     */
     @Override
     public T eliminar() {
-        T datoEliminado = null;
-        
-        if (this.cursor != null)
-        {
-        	datoEliminado = this.cursor.dato;
-        	if (this.haySiguiente())
-        	{
-        		lista.eliminar(this.indice);
-        		this.cursor = this.cursor.siguiente;
-        	}
-        	else if (this.hayAnterior())
-        	{
-        		this.cursor = this.cursor.anterior;
-        		this.indice--;
-        	}
-        	else
-        		this.cursor = null;
-        } else
-        	throw new ExcepcionNoHayDato("No hay dato a eliminar");
+        if (this.cursor == null)
+            throw new ExcepcionNoHayDato("No hay dato a eliminar");
 
+        Nodo<T> siguiente = this.cursor.siguiente; // capturar antes de borrar
+        T datoEliminado = lista.eliminar(this.indice);
+        this.cursor = siguiente;
         return datoEliminado;
     }
 }

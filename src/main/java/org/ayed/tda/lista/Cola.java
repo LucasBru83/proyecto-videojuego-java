@@ -23,9 +23,9 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola es nula.
      */
     public Cola(Cola<T> cola) {
-        // TODO: Completar.
     	if (cola == null)
     		throw new ExcepcionLista("ERROR: la lista 'cola' a copiar es nula");
+
     	
     	if (cola.vacio())
     	{
@@ -33,8 +33,8 @@ public class Cola<T> {
     		this.ultimo = null;
     		this.cantidadDatos = CANTIDAD_INICIAL;
     	} else {
-    		this.primero = cola.primero;
-    		this.ultimo = cola.ultimo;
+    		this.primero = new Nodo<>(cola.primero.dato, cola.primero.anterior, cola.primero.siguiente);
+    		this.ultimo = new Nodo<>(cola.ultimo.dato, cola.ultimo.anterior, cola.ultimo.siguiente);
     		this.cantidadDatos = cola.tamanio();
     	}
     }

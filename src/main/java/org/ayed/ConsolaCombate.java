@@ -20,9 +20,17 @@ public class ConsolaCombate {
 
     private final int duracionCicloMs;
 
+    /**
+     * Constructor de consola comabte sin indicar duración de ciclo.
+     */
     public ConsolaCombate() {
     	this(CICLO_MS_POR_DEFECTO);
     }
+    
+    /**
+     * Constructor de consolaCombate indicando la duración de un ciclo.
+     * @param duracionCicloMs la duración indicada de un ciclo.
+     */
     public ConsolaCombate(int duracionCicloMs) {
     	this.duracionCicloMs = duracionCicloMs;
     }

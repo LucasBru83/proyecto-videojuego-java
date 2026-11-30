@@ -15,6 +15,10 @@ import org.ayed.tft.objeto.Objeto;
  * vida actual y maná acumulado, entre otros.
  */
 public class Campeon {
+	private static final int DANIO_HABILIDAD = 100;
+	private static final int MIN_RNG_ATACAR = -15;
+	private static final int MAX_RNG_ATACAR = 15;
+	private static final int CANT_OBJ_MAXIMA = 3;
 	private final int[] bonificacionesSinergia;
 	private String nombre;
 	private Rareza rareza;
@@ -24,7 +28,7 @@ public class Campeon {
 	private int vidaEnCombate;
 	private int manaEnCombate;
 	private byte estrellas;
-	VectorDinamico<Objeto> objetos;
+	private VectorDinamico<Objeto> objetos;
 	
 	
     /**
@@ -271,7 +275,7 @@ public class Campeon {
     	if (objeto == null)
     		throw new IllegalArgumentException("ERROR: El objeto es nulo");
     	
-    	if (obtenerCantidadObjetos() >= 3)
+    	if (obtenerCantidadObjetos() >= CANT_OBJ_MAXIMA)
     		throw new ObjetosLlenosException("ERROR: El campeon lleva el maximo de objetos permitidos");
     	
     	// Agregar al Atributo vectorDinamico de objetos (maximo 3 objetos) un objeto 
@@ -400,9 +404,9 @@ public class Campeon {
     		throw new IllegalArgumentException("ERROR: Objetivo o rng nulos al atacar");
     	if (!this.estaVivo())
     		throw new IllegalStateException("ERROR: El campeon que intenta atacar NO esta vivo");
-    	int danioHabilidad = 100;
+    	int danioHabilidad = DANIO_HABILIDAD;
     	
-    	int danioTotal = Math.max(0, this.obtenerEstadistica(Estadistica.DANIO) + rng.entero(-15, 15));
+    	int danioTotal = Math.max(0, this.obtenerEstadistica(Estadistica.DANIO) + rng.entero(MIN_RNG_ATACAR, MAX_RNG_ATACAR));
     	
     	if (this.manaEnCombate == this.obtenerEstadistica(Estadistica.MANA_MAXIMO))
     	{
@@ -428,15 +432,15 @@ public class Campeon {
      */
     @Override
     public boolean equals(Object otro) {
-    	boolean rta = false;
+    	boolean sonIguales = false;
 
         if (otro != null && otro.getClass() == this.getClass())
         {
         	Campeon otroAuxiliar = (Campeon) otro;
         	if (this.nombre.compareTo(otroAuxiliar.nombre) == 0 && this.estrellas == otroAuxiliar.obtenerEstrellas())
-        		rta = true;
+        		sonIguales = true;
         }
-        return rta;
+        return sonIguales;
     }
 
     /**
