@@ -11,13 +11,13 @@ public class CalculadorSinergias {
     private static final int CAPACIDAD_APORTANTES = 10; 
     
     /**
-     * A partir del diccionario {Rasgo, ConjuntoAportantes} si el conjunto >= umbral activo una SinergiaActiva (correspondiente a ese rasgo)
+     * Filtra aquellas sinergías que superen el umbral y NO aplica bonificaciones.
+     * A partir del diccionario {Rasgo, ConjuntoAportantes} si el conjunto >= umbral activo una SinergiaActiva (correspondiente a ese rasgo).
      * 
-     * Activar sinergia: crear la clase SinergiaActiva y aplicar la bonificacion en todo el bando.
      * @param aportantes Diccionario clave: Rasgo valor: {conjunto nombres aportantes}
      * @return ConjuntoOrdenado de sinergias activas.
      */
-    private static ConjuntoOrdenado<SinergiaActiva> agregarSinergiasActivas(Diccionario<Rasgo, Conjunto<String>> aportantes) {
+    private static ConjuntoOrdenado<SinergiaActiva> filtrarSinergiasActivas(Diccionario<Rasgo, Conjunto<String>> aportantes) {
     	
     	ConjuntoOrdenado<SinergiaActiva> sinergiasActivas = new ConjuntoOrdenado<>(new ComparadorSinergia());
     	Rasgo[] rasgos = Rasgo.values();
@@ -32,26 +32,13 @@ public class CalculadorSinergias {
          
         return sinergiasActivas;
     }
-
-    /**
-     * Arma las sinergias activas de un bando (aliado o enemigo).
-     * NO MODIFICA BONIFICACIONES DE BANDOS, SOLO CALCULA PARA MOSTRAR.
-     * 
-     *  Conjunto<String> es el conjunto de nombres de campeones que aportan a un rasgo. Si supera rasgo.obtenerUmbral() activa sinergia correspondiente
-     * @param bando
-     * @return ConjuntoOrdenado conjunto de sinergias activas ordenadas por
-     * 			cantidad de campeones aportantes a esa sinergia (mismo rasgo)
-     * 			ConjuntoOrdenado.vacio() si no hay sinergias Activas en ese fin de preparacion.
-     */
-    public static ConjuntoOrdenado<SinergiaActiva> calcular(VectorDinamico<Campeon> bando) {
-        return agregarSinergiasActivas(cantidadAportantes(bando));
-    }
     
     /**
-     * Arma las sinergias activas de un bando (aliado o enemigo).
-     * NO MODIFICA BONIFICACIONES DE BANDOS, SOLO CALCULA PARA MOSTRAR.
+     *  Agrupa por rasgo los nombres únicos de campeones aportantes.
      * 
-     *  Conjunto<String> es el conjunto de nombres de campeones que aportan a un rasgo. Si supera rasgo.obtenerUmbral() activa sinergia correspondiente
+     *  Conjunto<String> es el conjunto de nombres de campeones que aportan a un rasgo.
+     *  Si supera rasgo.obtenerUmbral() activa sinergia correspondiente
+     *  
      * @param bando
      * @return ConjuntoOrdenado conjunto de sinergias activas ordenadas por
      * 			cantidad de campeones aportantes a esa sinergia (mismo rasgo)
@@ -82,24 +69,39 @@ public class CalculadorSinergias {
 
         return aportantes;
     }
+
+    /**
+     * Devuelve solo las sinergias activas, no muta campeones.
+     * @param aportantes Diccionario clave: Rasgo valor: {conjunto nombres aportantes}
+     * @return ConjuntoOrdenado de sinergias activas.
+     */
+    public static ConjuntoOrdenado<SinergiaActiva> SinergiasActivas(VectorDinamico<Campeon> bando) {
+        return filtrarSinergiasActivas(cantidadAportantes(bando));
+    }
+   
     
     /**
-     * Arma el conjunto ordenado con todos los rasgos y sus aportantes
+     * Arma el conjunto ordenado con todos los rasgos y sus aportantes, incluso con 0 aportantes.
+     * Reaprovecha SinergiaActiva (La clase) que funciona como un registro de Rasgo - cantidadAportantes
+     * para ir agregando una a una al ABB (todas) y que se vaya ordenando sola por la capacidad
+     * de su invariante.
      * @param aportantes
-     * @return
+     * @return ConjuntoOrdenado<Sinergia> todas las sinergias con 0 aportantes o el tamanio del Conjunto<String> de nombres que aportan a ese Rasgo.
      */
-    public static ConjuntoOrdenado<SinergiaActiva> ordenarTodas(
-            Diccionario<Rasgo, Conjunto<String>> aportantes) {
+    public static ConjuntoOrdenado<SinergiaActiva> obtenerTotalSinergias(Diccionario<Rasgo, Conjunto<String>> aportantes) {
         if (aportantes == null)
             throw new IllegalArgumentException("ERROR: Diccionario de aportantes nulo");
 
-        ConjuntoOrdenado<SinergiaActiva> todas =
-                new ConjuntoOrdenado<>(new ComparadorSinergia());
+        ConjuntoOrdenado<SinergiaActiva> todas = new ConjuntoOrdenado<>(new ComparadorSinergia());
+        Conjunto<String> nombres;
+        int cantidad;
         Rasgo[] rasgos = Rasgo.values();
 
-        for (int i = 0; i < rasgos.length; i++) {
-            Conjunto<String> nombres = aportantes.obtenerValor(rasgos[i]);
-            int cantidad = (nombres == null) ? 0 : nombres.tamanio();
+        // Suma TODAS las sinergias y reutiliza SinergiasActivas con cantidades 0 - 10
+        for (int i = 0; i < rasgos.length; i++)
+        {
+            nombres = aportantes.obtenerValor(rasgos[i]);
+            cantidad = (nombres == null) ? 0 : nombres.tamanio();
             todas.agregar(new SinergiaActiva(rasgos[i], cantidad));
         }
 
@@ -107,33 +109,33 @@ public class CalculadorSinergias {
     }
 
     /**
-     * Aplicar las bonificaciones de las sinergiasActivas a todo el bando.
-     *  MODIFICA BONIFICACIONES DE BANDOS.
+     * Aplicar las bonificaciones de las sinergiasActivas a todo el bando,
+     * recalcula la vida al máximo (En caso de que el rasgo modifique vida),
+     * no es idempotente.
+     * 
      * <p>
      * 	APLICAR UNA SOLA VEZ POR BANDO (o se multiplican x la cantidad de veces aplicada).
      * 	Por cada sinergía activa y por cada campeon del bando, le suma la bonificacion correspondiente
-     * 	de la sinergiaActiva a TODO el bando.
-     * @param bando
-     * @return ConjuntoOrdenado de sinergias ACtivas
+     * 	de la sinergiaActiva a todo el bando que aporte a un rasgo. (Solo los desplegados).
+     * @param bando VectorDinamico de campeones.
+     * @return ConjuntoOrdenado de sinergias ACtivas.
      */
-    public static ConjuntoOrdenado<SinergiaActiva> aplicar( Diccionario<Rasgo, Conjunto<String>> aportantes, VectorDinamico<Campeon> bando) {
-    	ConjuntoOrdenado<SinergiaActiva> sinergiasActivas =
-                agregarSinergiasActivas(aportantes);
+    public static ConjuntoOrdenado<SinergiaActiva> aplicar(Diccionario<Rasgo, Conjunto<String>> aportantes, VectorDinamico<Campeon> bando) {
+    	ConjuntoOrdenado<SinergiaActiva> sinergiasActivas = filtrarSinergiasActivas(aportantes);
 
         Lista<SinergiaActiva> lista = sinergiasActivas.elementos();
         SinergiaActiva sinergia = null;
         Rasgo rasgo = null;
         Campeon campeon = null;
-        
-        
 
-        for (int i = 0; i < lista.tamanio(); i++) {
+        for (int i = 0; i < lista.tamanio(); i++)
+        {
             sinergia = lista.dato(i);
             rasgo = sinergia.obtenerRasgo();
-            for (int j = 0; j < bando.tamanio(); j++) {
+            for (int j = 0; j < bando.tamanio(); j++)
+            {
                 campeon = bando.obtener(j);
-                campeon.agregarBonificacionSinergia(
-                    rasgo.obtenerEstadistica(), rasgo.obtenerBonificacion());
+                campeon.agregarBonificacionSinergia(rasgo.obtenerEstadistica(), rasgo.obtenerBonificacion());
             }
         }
 

@@ -68,6 +68,27 @@ public class Diccionario<C, V> {
      */
     private boolean esPrimo(int numero)
     {
+    	boolean esPrimo = numero >= 2;
+    	int i = 2;
+    	
+    	// seguir regla si Numero = a * b => a <= b => a <= raiz(numero). Basta con probar hasta raiz(n)
+    	while (i <= (numero / i) && esPrimo)
+    	{
+    		if (numero % i == 0)
+    			esPrimo = false;
+    		i++;
+    	}
+    	
+    	return esPrimo;
+    }
+    
+    /*
+     * Retorna true si el numero recibido por parametro es primo, false de lo contrario.
+     * @param numero numero a evaluar
+     * @return true o false.
+     *
+    private boolean esPrimo(int numero)
+    {
     	boolean esPrimo = true;
     	int i = 2;
     	while (i < numero && esPrimo)
@@ -79,35 +100,35 @@ public class Diccionario<C, V> {
     	
     	return esPrimo;
     }
+    */
     
     /**
-     * Devuelve el proximo primo del numero "division"
-     * @param division
-     * @return
+     * Devuelve el menor primo estrictamente mayor que division.
+     * Pre: Divsion debe no ser null
+     * Post: devuelve un número primo >= 3 y > division.
+     *
+     * @param division valor de referencia.
+     * @return el próximo primo.
      */
-    private int proximoPrimo(double division)
-    {
-    	int proximoPrimo = 0;
-    	int divisionEntera = 0;
+    private int proximoPrimo(double division) {
+    	int candidato = (int) division + 1;
     	boolean primoEncontrado = false;
-    	if (division > 2)
+    	if (candidato < 3) 
     	{
-    		divisionEntera = ((int) division) + 1; // (int) 2.5 = 2 + 1 = 3.
-    		while (!primoEncontrado && divisionEntera < 100000)
-	    	{
-	    		if (esPrimo(divisionEntera))
-	    		{
-	    			primoEncontrado = true;
-	    			proximoPrimo = divisionEntera;
-	    		}
-	    		divisionEntera++;
-	    	}
-   		
-    	} else if (division == 2)
-    		proximoPrimo = 3;
+    		candidato = 3;
+    		primoEncontrado = true;
+    	}
     	
-    	return proximoPrimo;
+    	while (!primoEncontrado)
+    	{
+    		if (esPrimo(candidato)) 
+    			primoEncontrado = true;
+    		else 
+    			candidato++;
+    	}
+    	return candidato;
     }
+    
     /**
      * Calcula el tamaño de la tabla.
      * Debe ser el primer número primo (mayor dispersion) que permita guardar

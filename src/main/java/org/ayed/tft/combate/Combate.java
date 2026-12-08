@@ -65,9 +65,11 @@ public class Combate {
     private void aplicarSinergias() {
         VectorDinamico<Campeon> aliados = new VectorDinamico<>();
         VectorDinamico<Campeon> enemigos = new VectorDinamico<>();
+        Combatiente combatiente;
         
-        for (int i = 0; i < this.campeonesDisponibles.tamanio(); i++) {
-            Combatiente combatiente = this.campeonesDisponibles.obtener(i);
+        for (int i = 0; i < this.campeonesDisponibles.tamanio(); i++)
+        {
+            combatiente = this.campeonesDisponibles.obtener(i);
             if (combatiente.esAliado())
                 aliados.agregar(combatiente.obtenerCampeon());
             else
@@ -83,9 +85,9 @@ public class Combate {
                 CalculadorSinergias.aplicar(aportantesEnemigos, enemigos);
 
         this.todasSinergiasAliadas =
-                CalculadorSinergias.ordenarTodas(aportantesAliados);
+                CalculadorSinergias.obtenerTotalSinergias(aportantesAliados);
         this.todasSinergiasEnemigas =
-                CalculadorSinergias.ordenarTodas(aportantesEnemigos);
+                CalculadorSinergias.obtenerTotalSinergias(aportantesEnemigos);
     }
     
     /**

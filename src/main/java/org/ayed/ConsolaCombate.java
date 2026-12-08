@@ -50,7 +50,7 @@ public class ConsolaCombate {
         
         Resultado resultado = combate.obtenerResultado();
 
-        // Motor asincronico sin hilos
+        // Motor sincronico sin hilos
         if (resultado == Resultado.EN_CURSO)
         {
         	imprimirSinergias(combate);
