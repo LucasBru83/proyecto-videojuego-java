@@ -8,11 +8,36 @@
 
 - Brunacci, Lucas Ezequiel - 113650
 
-## Entregables
+## Qué es y cómo verlo
 
-1. [Video de demostración del programa](https://youtu.be/LdhkyCC14Qc)
+**AYED Tactics** es una versión reducida de *Teamfight Tactics (TFT)* en Java 21 puro,
+donde la tienda, el tablero, el combate y las sinergias se resuelven con estructuras de
+datos implementadas a mano (vectores, listas, cola de prioridad, árbol de búsqueda, hash y grafos).
 
-(REcomendable x1.5 porque no pude acortarlo mas que eso). Sepan disculpar.
+🎥 **Video de demostración:** [https://youtu.be/LdhkyCC14Qc](https://youtu.be/LdhkyCC14Qc)
+
+### Requisitos
+- Java 21 o superior
+- Maven 3.9 o superior
+
+### Instalación y ejecución
+
+```bash
+git clone https://github.com/LucasBru83/proyecto-videojuego-java.git
+cd proyecto-videojuego-java
+mvn compile
+java -cp target/classes org.ayed.Main
+```
+Ejecutá los comandos desde la raíz del proyecto: el programa lee catalogo.txt,
+combinaciones_tft.txt y partida_tft.txt.
+
+En Windows: Abrir Terminal y ejecutá chcp 65001 para que se vean bien los emojis.
+Qué podés hacer
+- Ver el estado del ejército (oro, nivel, banco y tablero).
+- Comprar campeones y refrescar la tienda.
+- Desplegar campeones y equipar objetos.
+- Combatir y jugar la partida de 10 combates.
+
 
 ## Configuración del proyecto
 
